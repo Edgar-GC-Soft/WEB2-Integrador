@@ -1,17 +1,17 @@
 const pool = require('../config/db');
 
-const CAMPOS_EDITABLES = ['estado', 'fecha_inicio', 'fecha_proxima_renovacion', 'fecha_fin'];
+const CAMPOS_EDITABLES = ['estado', 'fecha_inicio', 'fecha_fin'];
 
-async function crear(idUsuario, paypalId) {
+async function crear(idUsuario, orderId) {
   const [r] = await pool.query(
-    "INSERT INTO suscripciones (id_usuario, paypal_subscription_id, estado) VALUES (?, ?, 'pendiente')",
-    [idUsuario, paypalId]
+    "INSERT INTO suscripciones (id_usuario, paypal_order_id, estado) VALUES (?, ?, 'pendiente')",
+    [idUsuario, orderId]
   );
   return r.insertId;
 }
 
-async function buscarPorPaypalId(paypalId) {
-  const [[s]] = await pool.query('SELECT * FROM suscripciones WHERE paypal_subscription_id = ?', [paypalId]);
+async function buscarPorOrderId(orderId) {
+  const [[s]] = await pool.query('SELECT * FROM suscripciones WHERE paypal_order_id = ?', [orderId]);
   return s || null;
 }
 
@@ -36,26 +36,4 @@ async function registrarPago({ idSuscripcion, paypalPaymentId, monto, moneda, fe
   return r.affectedRows;
 }
 
-async function contarPagos(idSuscripcion) {
-  const [[r]] = await pool.query('SELECT COUNT(*) AS total FROM pagos WHERE id_suscripcion = ?', [idSuscripcion]);
-  return r.total;
-}
-
-// --- Eventos de webhook (para que un evento repetido no se procese dos veces) ---
-async function buscarEvento(paypalEventId) {
-  const [[e]] = await pool.query('SELECT * FROM eventos_webhook WHERE paypal_event_id = ?', [paypalEventId]);
-  return e || null;
-}
-
-async function registrarEvento(paypalEventId, tipo) {
-  await pool.query('INSERT IGNORE INTO eventos_webhook (paypal_event_id, tipo_evento) VALUES (?, ?)', [paypalEventId, tipo]);
-}
-
-async function marcarEventoProcesado(paypalEventId, idSuscripcion) {
-  await pool.query('UPDATE eventos_webhook SET procesado = 1, id_suscripcion = ? WHERE paypal_event_id = ?', [idSuscripcion || null, paypalEventId]);
-}
-
-module.exports = {
-  crear, buscarPorPaypalId, buscarActualDeUsuario, actualizar, registrarPago, contarPagos,
-  buscarEvento, registrarEvento, marcarEventoProcesado
-};
+module.exports = { crear, buscarPorOrderId, buscarActualDeUsuario, actualizar, registrarPago };

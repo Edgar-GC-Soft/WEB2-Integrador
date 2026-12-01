@@ -18,7 +18,7 @@
     <div class="sello">RECOMENDADO</div>
     <div class="etq">Mensual</div>
     <div class="precio">$69 <small>MXN / mes</small></div>
-    <p>IVA incluido. Pago único por un mes de acceso, sin renovación automática.</p>
+    <p>IVA incluido. Pago único de $69 MXN por 30 días de acceso. Sin cargos automáticos.</p>
     <ul>
       <li>✓ Todo lo del plan gratuito</li>
       <li>✓ Favoritos y colecciones ilimitados</li>
@@ -37,13 +37,9 @@
     </div>
   } @else if (plan.esSuscriptor) {
     <div class="tarjeta">
-      @if (plan.estado === 'activa') {
-        <p class="ok"><strong>Tienes acceso mensual activo.</strong></p>
-        @if (plan.fechaFin) { <p>Tu acceso vence el {{ plan.fechaFin | date: 'dd/MM/yyyy' }}.</p> }
-      } @else {
-        <p><strong>Tu suscripción terminó o está cancelada,</strong> pero conservas los beneficios hasta el {{ plan.fechaFin | date: 'dd/MM/yyyy' }}.</p>
-      }
-      <a class="btn btn-sec" routerLink="/perfil">Administrar mi suscripción</a>
+      <p class="ok"><strong>Tienes acceso activo.</strong></p>
+      @if (plan.fechaFin) { <p>Tu acceso vence el {{ plan.fechaFin | date: 'dd/MM/yyyy' }}. Después puedes volver a pagar.</p> }
+      <a class="btn btn-sec" routerLink="/perfil">Ver mi perfil</a>
     </div>
   } @else if (plan.estado === 'pendiente') {
     <div class="aviso-caja">
@@ -54,7 +50,7 @@
     </div>
   } @else {
     <h2>Suscribirme</h2>
-    <p>Realizarás un pago único de <strong>$69 MXN</strong> por un mes de acceso. No hay renovación automática; puedes volver a pagar cuando venza.</p>
+    <p>Pago único de $69 MXN por 30 días de acceso. Sin cargos automáticos.</p>
     @if (plan.estado === 'pago_fallido') { <p class="error">Tu último pago falló. Puedes intentarlo de nuevo.</p> }
     @if (errorPago()) { <p class="error">{{ errorPago() }}</p> }
     @if (procesando()) {

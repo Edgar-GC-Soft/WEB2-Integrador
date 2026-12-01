@@ -20,11 +20,8 @@
       <div class="etq">Tu plan</div>
       <div class="plan-nombre">{{ textoPlan() }}</div>
       @if (auth.plan(); as p) {
-        @if (p.estado === 'activa' && p.fechaFin) { <p>Acceso hasta: {{ p.fechaFin | date: 'dd/MM/yyyy' }}</p> }
-        @else if (p.estado === 'activa' && p.fechaRenovacion) { <p>Próxima renovación: {{ p.fechaRenovacion | date: 'dd/MM/yyyy' }}</p> }
-        @if (p.estado === 'cancelada' && p.esSuscriptor && p.fechaFin) { <p>Beneficios hasta: {{ p.fechaFin | date: 'dd/MM/yyyy' }}</p> }
-        @if (p.estado === 'activa' && p.fechaRenovacion) {
-          <button class="btn btn-peligro" [disabled]="cancelando()" (click)="cancelarSuscripcion()">{{ cancelando() ? 'Cancelando...' : 'Cancelar suscripción' }}</button>
+        @if (p.esSuscriptor && p.fechaFin) {
+          <p>Acceso hasta: {{ p.fechaFin | date: 'dd/MM/yyyy' }}</p>
         } @else if (!p.esSuscriptor) {
           <a class="btn" routerLink="/planes">Ver planes</a>
         }
@@ -49,7 +46,7 @@
 
     <div class="tarjeta">
       <h2>Eliminar cuenta</h2>
-      <p class="libro-autor">Se borrarán tu cuenta, favoritos, colecciones e historial de lectura. Si tienes una suscripción con renovación automática, se cancelará. Esta acción no se puede deshacer.</p>
+      <p class="libro-autor">Se borrarán tu cuenta, favoritos, colecciones e historial de lectura. Si tienes acceso pagado vigente, lo perderás y no se hace ningún reembolso. Esta acción no se puede deshacer.</p>
       <form (ngSubmit)="eliminarCuenta()">
         <div class="campo">
           <label for="confirmarEliminar">Escribe tu contraseña para confirmar</label>

@@ -4,7 +4,6 @@ const jwt = require('jsonwebtoken');
 const config = require('../config/config');
 const usuarioModel = require('../models/usuario.model');
 const mail = require('./mail.service');
-const suscripcionService = require('./suscripcion.service');
 const { AppError } = require('../middleware/errores');
 const { esContrasenaValida, MSG_CONTRASENA } = require('../middleware/validar');
 
@@ -63,7 +62,6 @@ async function eliminarCuenta(idUsuario, contrasena) {
   if (usuario.rol === 'administrador' && (await usuarioModel.contarAdministradores()) <= 1) {
     throw new AppError('No puedes eliminar la única cuenta de administrador', 409, 'ULTIMO_ADMIN');
   }
-  await suscripcionService.cancelarCobroRecurrente(idUsuario);
   await usuarioModel.eliminar(idUsuario);
 }
 

@@ -21,9 +21,7 @@ module.exports = {
   paypal: {
     urlBase: process.env.PAYPAL_BASE_URL || 'https://api-m.sandbox.paypal.com',
     clientId: process.env.PAYPAL_CLIENT_ID || '',
-    clientSecret: process.env.PAYPAL_CLIENT_SECRET || '',
-    planId: process.env.PAYPAL_PLAN_ID || '',
-    webhookId: process.env.PAYPAL_WEBHOOK_ID || ''
+    clientSecret: process.env.PAYPAL_CLIENT_SECRET || ''
   },
   correo: {
     usuario: process.env.CORREO_USUARIO || '',

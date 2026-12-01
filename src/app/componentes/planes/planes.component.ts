@@ -56,7 +56,7 @@ export class PlanesComponent implements OnInit {
         }
         if (resultado.plan) {
           this.auth.plan.set(resultado.plan);
-          if (resultado.plan.esSuscriptor) this.avisos.exito('¡Pago confirmado! Tu acceso mensual está activo.');
+          if (resultado.plan.esSuscriptor) this.avisos.exito('¡Pago confirmado! Tu acceso está activo.');
           else this.avisos.info('PayPal todavía no confirma el pago.');
         }
       },

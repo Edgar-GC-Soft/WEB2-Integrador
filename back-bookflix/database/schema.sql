@@ -22,10 +22,9 @@ CREATE TABLE IF NOT EXISTS usuarios (
 CREATE TABLE IF NOT EXISTS suscripciones (
   id_suscripcion INT AUTO_INCREMENT PRIMARY KEY,
   id_usuario INT NOT NULL,
-  paypal_subscription_id VARCHAR(100) NOT NULL UNIQUE,
-  estado ENUM('pendiente','activa','cancelada','pago_fallido','expirada') NOT NULL DEFAULT 'pendiente',
+  paypal_order_id VARCHAR(100) NOT NULL UNIQUE,
+  estado ENUM('pendiente','activa','pago_fallido','expirada') NOT NULL DEFAULT 'pendiente',
   fecha_inicio DATETIME NULL,
-  fecha_proxima_renovacion DATETIME NULL,
   fecha_fin DATETIME NULL,
   creada_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE
@@ -40,16 +39,6 @@ CREATE TABLE IF NOT EXISTS pagos (
   estado VARCHAR(20) NOT NULL,
   fecha_pago DATETIME NOT NULL,
   FOREIGN KEY (id_suscripcion) REFERENCES suscripciones(id_suscripcion) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS eventos_webhook (
-  id_evento INT AUTO_INCREMENT PRIMARY KEY,
-  paypal_event_id VARCHAR(100) NOT NULL UNIQUE,
-  tipo_evento VARCHAR(80) NOT NULL,
-  id_suscripcion INT NULL,
-  procesado BOOLEAN NOT NULL DEFAULT 0,
-  fecha_recepcion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (id_suscripcion) REFERENCES suscripciones(id_suscripcion) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS tokens_recuperacion (

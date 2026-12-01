@@ -13,6 +13,4 @@ export class SuscripcionService {
   reanudarPagoPendiente() {
     return this.http.post<{ plan?: PlanUsuario; urlPago?: string }>(`${API_URL}/suscripciones/reanudar-pendiente`, {});
   }
-  confirmar(suscripcionId: string) { return this.http.post<PlanUsuario>(`${API_URL}/suscripciones/confirmar`, { suscripcionId }); }
-  cancelar() { return this.http.post<PlanUsuario>(`${API_URL}/suscripciones/cancelar`, {}); }
 }

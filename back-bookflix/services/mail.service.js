@@ -45,20 +45,11 @@ const enviarBienvenida = (u) =>
   enviar(u.correo, 'Bienvenido a BookFlix', plantilla(`¡Hola, ${esc(u.nombre)}!`,
     '<p>Tu cuenta se creó correctamente. Ya puedes explorar el catálogo y leer libros desde tu navegador.</p>'));
 
-const enviarComprobante = (u, monto, moneda, fechaPago) =>
+const enviarComprobante = (u, monto, moneda, fechaPago, fechaFin) =>
   enviar(u.correo, 'Comprobante de pago - BookFlix', plantilla('Pago recibido',
-    `<p>Recibimos tu pago de <b>$${Number(monto).toFixed(2)} ${esc(moneda)}</b> el ${fecha(fechaPago)}.</p>
-     <p>Tu acceso mensual a BookFlix está activo.</p>`));
-
-const enviarAvisoRenovacion = (u, proximaFecha) =>
-  enviar(u.correo, 'Tu suscripción se renovó - BookFlix', plantilla('Suscripción renovada',
-    `<p>Tu suscripción mensual se renovó correctamente.${proximaFecha ? ` Tu próxima renovación es el ${fecha(proximaFecha)}.` : ''}</p>
-     <p>Puedes cancelarla en cualquier momento desde tu perfil.</p>`));
-
-const enviarAvisoCancelacion = (u, fechaFin) =>
-  enviar(u.correo, 'Cancelaste tu suscripción - BookFlix', plantilla('Suscripción cancelada',
-    `<p>Cancelaste tu suscripción. Conservas tus beneficios hasta el ${fecha(fechaFin)}.</p>
-     <p>Después volverás al plan gratuito y conservarás tus favoritos y colecciones.</p>`));
+    `<p>Recibimos tu pago único de <b>$${Number(monto).toFixed(2)} ${esc(moneda)}</b> el ${fecha(fechaPago)}.</p>
+     <p>Tu acceso a BookFlix vence el ${fecha(fechaFin)}. No se hará ningún cargo automático;
+     después de esa fecha puedes volver a pagar cuando quieras.</p>`));
 
 function enviarRecuperacion(u, enlace) {
   if (!obtenerTransporte()) logger.info(`Enlace de recuperación (modo desarrollo): ${enlace}`);
@@ -67,4 +58,4 @@ function enviarRecuperacion(u, enlace) {
      <p><a href="${enlace}">${enlace}</a></p><p>Si no lo solicitaste, ignora este mensaje.</p>`));
 }
 
-module.exports = { enviarBienvenida, enviarComprobante, enviarAvisoRenovacion, enviarAvisoCancelacion, enviarRecuperacion };
+module.exports = { enviarBienvenida, enviarComprobante, enviarRecuperacion };

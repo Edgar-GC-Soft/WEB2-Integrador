@@ -52,36 +52,8 @@ async function api(metodo, ruta, cuerpo) {
   return datos;
 }
 
-const obtenerSuscripcion = (id) => api('GET', `/v1/billing/subscriptions/${encodeURIComponent(id)}`);
-const cancelarSuscripcion = (id, motivo) => api('POST', `/v1/billing/subscriptions/${encodeURIComponent(id)}/cancel`, { reason: motivo });
 const crearOrden = (cuerpo) => api('POST', '/v2/checkout/orders', cuerpo);
 const obtenerOrden = (id) => api('GET', `/v2/checkout/orders/${encodeURIComponent(id)}`);
 const capturarOrden = (id) => api('POST', `/v2/checkout/orders/${encodeURIComponent(id)}/capture`);
 
-// Verifica que el webhook realmente venga de PayPal
-async function verificarWebhook(headers, evento) {
-  if (!config.paypal.webhookId) {
-    logger.error(new Error('Falta PAYPAL_WEBHOOK_ID en el .env: no se puede verificar el webhook'));
-    return false;
-  }
-  const datos = await api('POST', '/v1/notifications/verify-webhook-signature', {
-    auth_algo: headers['paypal-auth-algo'],
-    cert_url: headers['paypal-cert-url'],
-    transmission_id: headers['paypal-transmission-id'],
-    transmission_sig: headers['paypal-transmission-sig'],
-    transmission_time: headers['paypal-transmission-time'],
-    webhook_id: config.paypal.webhookId,
-    webhook_event: evento
-  });
-  return datos && datos.verification_status === 'SUCCESS';
-}
-
-// Usadas por database/paypal-setup.js
-const crearProducto = (cuerpo) => api('POST', '/v1/catalogs/products', cuerpo);
-const crearPlan = (cuerpo) => api('POST', '/v1/billing/plans', cuerpo);
-const crearWebhook = (cuerpo) => api('POST', '/v1/notifications/webhooks', cuerpo);
-
-module.exports = {
-  obtenerSuscripcion, cancelarSuscripcion, verificarWebhook, crearProducto, crearPlan, crearWebhook,
-  crearOrden, obtenerOrden, capturarOrden
-};
+module.exports = { obtenerToken, api, crearOrden, obtenerOrden, capturarOrden };

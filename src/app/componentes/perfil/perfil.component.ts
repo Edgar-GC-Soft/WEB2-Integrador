@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../servicios/auth.service';
 import { AvisoService } from '../../servicios/aviso.service';
-import { SuscripcionService } from '../../servicios/suscripcion.service';
 import { UsuarioService } from '../../servicios/usuario.service';
 import { mensajeError } from '../../util/errores';
 import { MSG_CONTRASENA, esContrasenaValida } from '../../util/validadores';
@@ -19,7 +18,6 @@ import { MSG_CONTRASENA, esContrasenaValida } from '../../util/validadores';
 export class PerfilComponent {
   auth = inject(AuthService);
   private usuarioService = inject(UsuarioService);
-  private suscripcion = inject(SuscripcionService);
   private avisos = inject(AvisoService);
 
   nombre = this.auth.usuario()?.nombre || '';
@@ -27,7 +25,6 @@ export class PerfilComponent {
   contrasenaNueva = '';
   contrasenaEliminar = '';
   errorContrasena = signal('');
-  cancelando = signal(false);
   errorEliminar = signal('');
   eliminando = signal(false);
 
@@ -37,10 +34,9 @@ export class PerfilComponent {
     if (this.auth.esAdmin()) return 'Acceso completo como administrador (sin costo)';
     switch (p.estado) {
       case 'activa': return 'Acceso mensual activo';
-      case 'cancelada': return p.esSuscriptor ? 'Suscripción cancelada (conservas los beneficios hasta el fin del periodo)' : 'Plan gratuito (suscripción cancelada)';
-      case 'pago_fallido': return p.esSuscriptor ? 'Pago fallido (conservas los beneficios hasta el fin del periodo)' : 'Plan gratuito (el último pago falló)';
+      case 'pago_fallido': return 'Plan gratuito (el último pago falló)';
       case 'pendiente': return 'Pago pendiente de confirmación';
-      case 'expirada': return p.esSuscriptor ? 'Suscripción vencida' : 'Plan gratuito (suscripción vencida)';
+      case 'expirada': return 'Plan gratuito (tu acceso venció)';
       default: return 'Plan gratuito';
     }
   });
@@ -60,19 +56,6 @@ export class PerfilComponent {
     this.usuarioService.cambiarContrasena(this.contrasenaActual, this.contrasenaNueva).subscribe({
       next: () => { this.contrasenaActual = ''; this.contrasenaNueva = ''; this.avisos.exito('Contraseña actualizada'); },
       error: (e) => this.errorContrasena.set(mensajeError(e))
-    });
-  }
-
-  cancelarSuscripcion() {
-    if (!confirm('¿Cancelar tu suscripción? Conservarás los beneficios hasta el final del periodo ya pagado.')) return;
-    this.cancelando.set(true);
-    this.suscripcion.cancelar().subscribe({
-      next: (plan) => {
-        this.auth.plan.set(plan);
-        this.cancelando.set(false);
-        this.avisos.exito('Suscripción cancelada');
-      },
-      error: (e) => { this.cancelando.set(false); this.avisos.error(mensajeError(e)); }
     });
   }
 

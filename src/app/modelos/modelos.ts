@@ -2,8 +2,7 @@ export interface Usuario { id: number; nombre: string; correo: string; rol: 'usu
 
 export interface PlanUsuario {
   esSuscriptor: boolean;
-  estado: 'ninguna' | 'pendiente' | 'activa' | 'cancelada' | 'pago_fallido' | 'expirada';
-  fechaRenovacion: string | null;
+  estado: 'ninguna' | 'pendiente' | 'activa' | 'pago_fallido' | 'expirada';
   fechaFin: string | null;
 }
 
