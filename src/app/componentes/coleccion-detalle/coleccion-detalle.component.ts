@@ -10,7 +10,8 @@ import { mensajeError } from '../../util/errores';
   selector: 'app-coleccion-detalle',
   standalone: true,
   imports: [RouterLink, LibroCardComponent],
-  templateUrl: './coleccion-detalle.component.html'
+  templateUrl: './coleccion-detalle.component.html',
+  styleUrl: './coleccion-detalle.component.css'
 })
 export class ColeccionDetalleComponent implements OnInit {
   private biblioteca = inject(BibliotecaService);

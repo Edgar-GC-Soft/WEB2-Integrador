@@ -22,7 +22,7 @@ const fecha = (d) => new Date(d).toLocaleDateString('es-MX', { day: '2-digit', m
 
 const plantilla = (titulo, cuerpo) =>
   `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#222">
-     <h2 style="color:#1a56db">BookFlix</h2><h3>${titulo}</h3>${cuerpo}
+     <h2 style="margin:0 0 18px;color:#6f4e37;font-family:Georgia,serif;font-size:28px;font-weight:700;letter-spacing:-.5px">BookFlix</h2><h3>${titulo}</h3>${cuerpo}
      <hr><small>Este es un mensaje automático de BookFlix.</small></div>`;
 
 // Nunca lanza error: si el correo falla, solo se registra en la bitacora y la plataforma sigue funcionando

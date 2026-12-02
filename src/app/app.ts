@@ -16,7 +16,8 @@ const conNav = (url: string) => !RUTAS_SIN_NAV.includes(url.split(/[?#]/)[0]);
   selector: 'app-root',
   standalone: true,
   imports: [RouterOutlet, NavBarComponent, PieComponent, AvisosComponent],
-  templateUrl: './app.html'
+  templateUrl: './app.html',
+  styleUrl: './app.css'
 })
 export class App {
   private router = inject(Router);

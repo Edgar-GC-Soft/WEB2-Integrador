@@ -14,46 +14,87 @@ function elegirCategorias(doc, categoriaForzada) {
     .map((s) => s.charAt(0).toUpperCase() + s.slice(1));
 }
 
-// Importa libros desde Open Library (metadatos) verificando que Internet Archive tenga el texto.
-// Los libros quedan INACTIVOS hasta que el administrador verifique que son de dominio publico.
-async function importar({ consulta, idioma, limite, categoria }) {
+function normalizarConsulta(consulta) {
   const texto = String(consulta || '').trim();
   if (texto.length < 2) throw new AppError('Escribe qué quieres buscar (título, autor o tema)', 400, 'DATO_INVALIDO');
-  const cantidad = Math.min(Math.max(parseInt(limite, 10) || 20, 1), 50);
-  const codigo = CODIGOS_IDIOMA[idioma] || '';
-
-  // Se piden mas resultados de los necesarios porque algunos se descartan (sin texto en Internet Archive)
-  const candidatos = await openLibrary.buscar({ consulta: texto, idioma: codigo, limite: Math.min(cantidad * 3, 100) });
-
-  const resumen = { importados: 0, omitidos: 0, errores: 0, detalle: [] };
-  for (const doc of candidatos) {
-    if (resumen.importados >= cantidad) break;
-    try {
-      if (await libroModel.existePorOlKey(doc.key)) { resumen.omitidos++; continue; }
-      const iaId = await internetArchive.primerIdConTexto(doc.ia);
-      if (!iaId) { resumen.errores++; resumen.detalle.push(`"${doc.title}": sin texto disponible`); continue; }
-
-      const idiomaLibro = idioma || ((doc.language || []).includes('spa') ? 'es' : 'en');
-      const idLibro = await libroModel.crear({
-        olKey: doc.key,
-        iaId,
-        titulo: String(doc.title).slice(0, 255),
-        autor: String((doc.author_name || ['Autor desconocido'])[0]).slice(0, 255),
-        idioma: idiomaLibro,
-        anio: doc.first_publish_year,
-        coverId: doc.cover_i
-      });
-      for (const nombre of elegirCategorias(doc, categoria && categoria.trim())) {
-        await libroModel.asignarCategoria(idLibro, nombre.slice(0, 80));
-      }
-      resumen.importados++;
-    } catch (e) {
-      resumen.errores++;
-      resumen.detalle.push(`"${doc.title}": ${e.message}`);
-    }
-  }
-  resumen.detalle = resumen.detalle.slice(0, 20);
-  return resumen;
+  return texto;
 }
 
-module.exports = { importar };
+function codigoIdioma(idioma) {
+  return CODIGOS_IDIOMA[idioma] || '';
+}
+
+function formatearCandidato(doc, iaId) {
+  return {
+    olKey: doc.key,
+    iaId,
+    titulo: String(doc.title).slice(0, 255),
+    autor: String((doc.author_name || ['Autor desconocido'])[0]).slice(0, 255),
+    anio: doc.first_publish_year || null,
+    portada: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` : null
+  };
+}
+
+async function buscar({ consulta, idioma, limite }) {
+  const texto = normalizarConsulta(consulta);
+  const cantidad = Math.min(Math.max(parseInt(limite, 10) || 20, 1), 50);
+  const docs = await openLibrary.buscar({
+    consulta: texto,
+    idioma: codigoIdioma(idioma),
+    limite: Math.min(cantidad * 3, 100)
+  });
+  const resultados = [];
+  for (const doc of docs) {
+    if (resultados.length >= cantidad) break;
+    if (await libroModel.existePorOlKey(doc.key)) continue;
+    const iaId = await internetArchive.primerIdConTexto(doc.ia);
+    if (iaId) resultados.push(formatearCandidato(doc, iaId));
+  }
+  return resultados;
+}
+
+async function obtenerDocCandidato({ consulta, idioma, olKey, iaId }) {
+  const texto = normalizarConsulta(consulta);
+  const key = String(olKey || '');
+  const idArchivo = String(iaId || '');
+  if (!key || !idArchivo) throw new AppError('Selecciona un libro válido', 400, 'DATO_INVALIDO');
+
+  const docs = await openLibrary.buscar({ consulta: texto, idioma: codigoIdioma(idioma), limite: 100 });
+  const doc = docs.find((candidato) => candidato.key === key && candidato.ia.includes(idArchivo));
+  if (!doc) throw new AppError('El libro ya no está disponible en los resultados de búsqueda', 404, 'LIBRO_NO_ENCONTRADO');
+  if (await libroModel.existePorOlKey(key)) throw new AppError('Este libro ya fue importado', 409, 'LIBRO_YA_IMPORTADO');
+  return doc;
+}
+
+async function previsualizar({ iaId, offset }) {
+  return internetArchive.obtenerVistaPrevia(String(iaId || ''), offset === undefined ? 0 : offset);
+}
+
+// Guarda el libro solo después de que el administrador haya revisado la vista previa.
+async function importar({ consulta, idioma, olKey, iaId, inicioBytes = 0, categoria }) {
+  if (!Number.isSafeInteger(inicioBytes) || inicioBytes < 0) {
+    throw new AppError('El inicio seleccionado para el libro no es válido', 400, 'DATO_INVALIDO');
+  }
+  const doc = await obtenerDocCandidato({ consulta, idioma, olKey, iaId });
+  if (!await internetArchive.tieneTexto(iaId, inicioBytes)) {
+    throw new AppError('No hay texto disponible desde el inicio seleccionado', 409, 'TEXTO_NO_DISPONIBLE');
+  }
+
+  const idiomaLibro = idioma || ((doc.language || []).includes('spa') ? 'es' : 'en');
+  const idLibro = await libroModel.crear({
+    olKey: doc.key,
+    iaId,
+    inicioBytes,
+    titulo: String(doc.title).slice(0, 255),
+    autor: String((doc.author_name || ['Autor desconocido'])[0]).slice(0, 255),
+    idioma: idiomaLibro,
+    anio: doc.first_publish_year,
+    coverId: doc.cover_i
+  });
+  for (const nombre of elegirCategorias(doc, categoria && categoria.trim())) {
+    await libroModel.asignarCategoria(idLibro, nombre.slice(0, 80));
+  }
+  return { mensaje: 'Libro importado como inactivo' };
+}
+
+module.exports = { buscar, previsualizar, importar };

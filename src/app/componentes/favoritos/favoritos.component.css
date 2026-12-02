@@ -1,0 +1,136 @@
+a {
+  color:var(--fg);
+  text-decoration:none;
+}
+a:hover {
+  color:var(--acento);
+}
+h1 {
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:300;
+  font-size:68px;
+  letter-spacing:-2px;
+  line-height:1;
+  margin:0 0 8px;
+}
+h2 {
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:32px;
+  margin:48px 0 26px;
+}
+h3 {
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:23px;
+}
+@media (max-width:760px) {
+  h1 {
+    font-size:47px;
+  }
+}
+button, input, select, textarea {
+  font:inherit;
+}
+input, select, textarea {
+  padding:14px 18px;
+  border:1px solid var(--borde);
+  border-radius:16px;
+  background:var(--campo);
+  color:var(--fg);
+  width:100%;
+}
+input:focus, select:focus, textarea:focus {
+  outline:2px solid var(--acento);
+  outline-offset:1px;
+}
+textarea {
+  min-height:100px;
+  resize:vertical;
+}
+.btn-link {
+  background:none;
+  border:none;
+  color:var(--acento);
+  cursor:pointer;
+  padding:6px 0;
+  font-size:15px;
+}
+.tabs {
+  display:flex;
+  gap:8px;
+}
+.tabs a {
+  border-radius:999px;
+  padding:10px 20px;
+  background:rgba(247,242,233,.9);
+  color:var(--fg);
+}
+.tabs a.on {
+  background:var(--acento);
+  color:#fff;
+  font-weight:700;
+}
+.encabezado {
+  display:flex;
+  align-items:flex-end;
+  gap:24px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.encabezado h1 {
+  flex:1;
+  margin:0;
+}
+.repisa-grid {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:24px;
+  align-items:end;
+  padding:0 12px;
+}
+@media (max-width:1100px) {
+  .repisa-grid {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+}
+@media (max-width:700px) {
+  .repisa-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+.repisa {
+  height:16px;
+  margin-top:-1px;
+  background:linear-gradient(#9a8168,#6b5846);
+  border-radius:3px;
+  box-shadow:0 18px 26px rgba(74,63,53,.28);
+}
+.repisa-grid > :nth-child(6n+2) {
+  --fondo-portada:linear-gradient(160deg,#c3cdd0,#8fa0a6);
+}
+.repisa-grid > :nth-child(6n+3) {
+  --fondo-portada:linear-gradient(160deg,#cfd8c3,#9fb094);
+}
+.repisa-grid > :nth-child(6n+4) {
+  --fondo-portada:linear-gradient(160deg,#dfd2a8,#b8a56a);
+}
+.repisa-grid > :nth-child(6n+5) {
+  --fondo-portada:linear-gradient(160deg,#e6c3b0,#c98b7a);
+}
+.repisa-grid > :nth-child(6n) {
+  --fondo-portada:linear-gradient(160deg,#d6cbe0,#a99bbb);
+}
+.vacio {
+  text-align:center;
+  color:var(--muted);
+  padding:48px 0;
+}
+.aviso-caja {
+  background:#f1dfc8;
+  border-radius:16px;
+  padding:14px 20px;
+  margin:14px 0;
+  font-size:15px;
+}

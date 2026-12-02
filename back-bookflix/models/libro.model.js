@@ -71,10 +71,10 @@ async function existePorOlKey(olKey) {
   return !!f;
 }
 
-async function crear({ olKey, iaId, titulo, autor, idioma, anio, coverId }) {
+async function crear({ olKey, iaId, inicioBytes = 0, titulo, autor, idioma, anio, coverId }) {
   const [r] = await pool.query(
-    'INSERT INTO libros (ol_key, ia_id, titulo, autor, idioma, anio_publicacion, cover_id, activo) VALUES (?, ?, ?, ?, ?, ?, ?, 0)',
-    [olKey, iaId, titulo, autor, idioma, anio || null, coverId || null]
+    'INSERT INTO libros (ol_key, ia_id, inicio_bytes, titulo, autor, idioma, anio_publicacion, cover_id, activo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)',
+    [olKey, iaId, inicioBytes, titulo, autor, idioma, anio || null, coverId || null]
   );
   return r.insertId;
 }
@@ -90,7 +90,12 @@ async function cambiarEstado(id, activo) {
   return r.affectedRows;
 }
 
+async function eliminar(id) {
+  const [r] = await pool.query('DELETE FROM libros WHERE id_libro = ?', [id]);
+  return r.affectedRows;
+}
+
 module.exports = {
   COLUMNAS, formatear, listar, obtenerPorId, obtenerFila, listarCategorias,
-  existePorOlKey, crear, asignarCategoria, cambiarEstado
+  existePorOlKey, crear, asignarCategoria, cambiarEstado, eliminar
 };

@@ -11,6 +11,16 @@ const { noEncontrado, manejarErrores } = require('./middleware/errores');
 
 const app = express();
 
+async function asegurarColumnaInicioBytes() {
+  const [columnas] = await pool.query("SHOW COLUMNS FROM libros LIKE 'inicio_bytes'");
+  if (columnas.length) return;
+  try {
+    await pool.query('ALTER TABLE libros ADD COLUMN inicio_bytes BIGINT UNSIGNED NOT NULL DEFAULT 0');
+  } catch (e) {
+    if (e.code !== 'ER_DUP_FIELDNAME') throw e;
+  }
+}
+
 app.use(helmet());
 app.use(cors({ origin: config.frontendUrl })); // solo acepta peticiones del frontend
 app.use(express.json({ limit: '1mb' }));
@@ -23,8 +33,9 @@ app.use(manejarErrores);
 async function iniciar() {
   try {
     await pool.query('SELECT 1');
+    await asegurarColumnaInicioBytes();
   } catch (e) {
-    logger.error(new Error(`No se pudo conectar a MySQL: ${e.message}. Revisa el .env y ejecuta "node seed.js".`));
+    logger.error(new Error(`No se pudo preparar la base de datos: ${e.message}. Revisa el .env y ejecuta "node seed.js".`));
     process.exit(1);
   }
   if (!process.env.JWT_SECRET) logger.info('AVISO: define JWT_SECRET en el .env (ahora se usa un secreto de desarrollo).');

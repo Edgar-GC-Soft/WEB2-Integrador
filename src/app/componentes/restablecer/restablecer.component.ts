@@ -10,7 +10,8 @@ import { MSG_CONTRASENA, esContrasenaValida } from '../../util/validadores';
   selector: 'app-restablecer',
   standalone: true,
   imports: [FormsModule, RouterLink],
-  templateUrl: './restablecer.component.html'
+  templateUrl: './restablecer.component.html',
+  styleUrl: './restablecer.component.css'
 })
 export class RestablecerComponent {
   private auth = inject(AuthService);

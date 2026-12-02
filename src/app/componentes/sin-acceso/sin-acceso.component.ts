@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
   selector: 'app-sin-acceso',
   standalone: true,
   imports: [RouterLink],
-  templateUrl: './sin-acceso.component.html'
+  templateUrl: './sin-acceso.component.html',
+  styleUrl: './sin-acceso.component.css'
 })
 export class SinAccesoComponent {}

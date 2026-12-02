@@ -10,7 +10,8 @@ import { MSG_CONTRASENA, esContrasenaValida, esCorreoValido } from '../../util/v
   selector: 'app-registro',
   standalone: true,
   imports: [FormsModule, RouterLink],
-  templateUrl: './registro.component.html'
+  templateUrl: './registro.component.html',
+  styleUrl: './registro.component.css'
 })
 export class RegistroComponent {
   private auth = inject(AuthService);

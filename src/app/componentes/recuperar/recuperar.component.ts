@@ -9,7 +9,8 @@ import { esCorreoValido } from '../../util/validadores';
   selector: 'app-recuperar',
   standalone: true,
   imports: [FormsModule, RouterLink],
-  templateUrl: './recuperar.component.html'
+  templateUrl: './recuperar.component.html',
+  styleUrl: './recuperar.component.css'
 })
 export class RecuperarComponent {
   private auth = inject(AuthService);

@@ -22,22 +22,38 @@ async function cargarFragmentos(libro) {
   let fragmentos = null;
 
   if (fs.existsSync(archivo)) {
-    try { fragmentos = JSON.parse(fs.readFileSync(archivo, 'utf8')); } catch (e) { fragmentos = null; }
+    try {
+      const cache = JSON.parse(fs.readFileSync(archivo, 'utf8'));
+      if (Array.isArray(cache)) {
+        fragmentos = ia.aFragmentos(cache.flat().join('\n\n'));
+        if (!fragmentos.length) fragmentos = null;
+      }
+    } catch (e) { fragmentos = null; }
   }
   if (!fragmentos) {
     try {
-      fragmentos = ia.aFragmentos(await ia.descargarTexto(libro.ia_id));
+      fragmentos = ia.aFragmentos(await ia.descargarTexto(libro.ia_id, Number(libro.inicio_bytes) || 0));
     } catch (e) {
       logger.error(e);
       throw new AppError('No se pudo cargar el texto del libro. Intenta de nuevo.', 502, 'TEXTO_NO_DISPONIBLE');
     }
-    if (!fragmentos.length) throw new AppError('Este libro no tiene texto disponible.', 502, 'TEXTO_NO_DISPONIBLE');
-    fs.writeFileSync(archivo, JSON.stringify(fragmentos));
   }
+  if (!fragmentos.length) throw new AppError('Este libro no tiene texto disponible.', 502, 'TEXTO_NO_DISPONIBLE');
+  fs.writeFileSync(archivo, JSON.stringify(fragmentos));
 
   if (memoria.size >= MAX_EN_MEMORIA) memoria.delete(memoria.keys().next().value);
   memoria.set(libro.id_libro, fragmentos);
   return fragmentos;
+}
+
+function eliminarCacheLibro(idLibro) {
+  memoria.delete(idLibro);
+  const archivo = path.join(CARPETA_CACHE, `${idLibro}.json`);
+  try {
+    fs.unlinkSync(archivo);
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e;
+  }
 }
 
 async function obtenerFragmento(idLibro, indice, usuario) {
@@ -73,4 +89,4 @@ async function guardarPreferencias(idUsuario, datos) {
   return p;
 }
 
-module.exports = { obtenerFragmento, registrarLectura, obtenerPreferencias, guardarPreferencias };
+module.exports = { obtenerFragmento, registrarLectura, obtenerPreferencias, guardarPreferencias, eliminarCacheLibro };

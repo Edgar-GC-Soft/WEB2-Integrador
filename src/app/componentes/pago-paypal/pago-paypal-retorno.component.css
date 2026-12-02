@@ -1,0 +1,81 @@
+a {
+  color:var(--fg);
+  text-decoration:none;
+}
+a:hover {
+  color:var(--acento);
+}
+h1 {
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:300;
+  font-size:68px;
+  letter-spacing:-2px;
+  line-height:1;
+  margin:0 0 8px;
+}
+h2 {
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:32px;
+  margin:48px 0 26px;
+}
+h3 {
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:23px;
+}
+@media (max-width:760px) {
+  h1 {
+    font-size:47px;
+  }
+}
+button, input, select, textarea {
+  font:inherit;
+}
+input, select, textarea {
+  padding:14px 18px;
+  border:1px solid var(--borde);
+  border-radius:16px;
+  background:var(--campo);
+  color:var(--fg);
+  width:100%;
+}
+input:focus, select:focus, textarea:focus {
+  outline:2px solid var(--acento);
+  outline-offset:1px;
+}
+textarea {
+  min-height:100px;
+  resize:vertical;
+}
+.btn {
+  background:var(--acento);
+  color:#fff;
+  border:none;
+  border-radius:999px;
+  padding:12px 24px;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-block;
+  text-align:center;
+  transition:background .3s;
+}
+.btn:hover {
+  background:var(--acento-osc);
+  color:#fff;
+}
+.btn:disabled {
+  opacity:.5;
+  cursor:default;
+}
+.error {
+  color:var(--error);
+  font-size:0.98rem;
+  margin:8px 0;
+}
+.ok {
+  color:var(--ok);
+  font-size:0.98rem;
+  margin:8px 0;
+}

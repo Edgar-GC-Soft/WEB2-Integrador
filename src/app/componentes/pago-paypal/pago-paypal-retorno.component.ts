@@ -19,7 +19,8 @@ import { mensajeError } from '../../util/errores';
       <p class="ok">¡Pago confirmado! Tienes acceso a BookFlix durante un mes.</p>
       <a class="btn" routerLink="/inicio">Ir a BookFlix</a>
     }
-  `
+  `,
+  styleUrl: './pago-paypal-retorno.component.css'
 })
 export class PagoPaypalRetornoComponent implements OnInit {
   private route = inject(ActivatedRoute);

@@ -9,7 +9,8 @@ import { mensajeError } from '../../util/errores';
   selector: 'app-catalogo',
   standalone: true,
   imports: [FormsModule, LibroCardComponent],
-  templateUrl: './catalogo.component.html'
+  templateUrl: './catalogo.component.html',
+  styleUrl: './catalogo.component.css'
 })
 export class CatalogoComponent implements OnInit {
   private librosService = inject(LibrosService);

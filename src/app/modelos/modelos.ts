@@ -26,6 +26,15 @@ export interface ItemHistorial { libro: Libro; ultimoPunto: number; fecha: strin
 
 export interface InfoPlanes { precio: number; moneda: string; paypal: { disponible: boolean }; }
 
-export interface ResumenImportacion { importados: number; omitidos: number; errores: number; detalle: string[]; }
+export interface CandidatoImportacion {
+  olKey: string; iaId: string; titulo: string; autor: string;
+  anio: number | null; portada: string | null;
+}
+
+export interface ParrafoVistaPrevia { texto: string; offset: number; }
+
+export interface VistaPreviaImportacion {
+  parrafos: ParrafoVistaPrevia[]; offset: number; siguienteOffset: number | null;
+}
 
 export interface Recomendaciones { tipo: 'populares' | 'afinidad'; libros: Libro[]; }

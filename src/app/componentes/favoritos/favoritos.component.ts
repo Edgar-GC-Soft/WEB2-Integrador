@@ -11,7 +11,8 @@ import { mensajeError } from '../../util/errores';
   selector: 'app-favoritos',
   standalone: true,
   imports: [RouterLink, LibroCardComponent],
-  templateUrl: './favoritos.component.html'
+  templateUrl: './favoritos.component.html',
+  styleUrl: './favoritos.component.css'
 })
 export class FavoritosComponent implements OnInit {
   auth = inject(AuthService);
