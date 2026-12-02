@@ -72,12 +72,6 @@ async function marcarTokenUsado(idToken) {
   await pool.query('UPDATE tokens_recuperacion SET usado = 1 WHERE id_token = ?', [idToken]);
 }
 
-// Elimina la cuenta del usuario.
-// Llama a query() en db.js.
-async function eliminar(id) {
-  await pool.query('DELETE FROM usuarios WHERE id_usuario = ?', [id]);
-}
-
 // Limpia los datos de la cuenta y conserva su ID para los pagos.
 async function anonimizar(id) {
   const conexion = await pool.getConnection();
@@ -110,5 +104,5 @@ async function contarAdministradores() {
 
 module.exports = {
   crear, buscarPorCorreo, buscarPorId, actualizarNombre, actualizarContrasena, actualizarIndicadorSuscripcion,
-  crearToken, buscarTokenVigente, marcarTokenUsado, eliminar, anonimizar, contarAdministradores
+  crearToken, buscarTokenVigente, marcarTokenUsado, anonimizar, contarAdministradores
 };

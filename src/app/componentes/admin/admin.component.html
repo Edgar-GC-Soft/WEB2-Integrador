@@ -39,7 +39,7 @@
           }
           <div class="candidato-info">
             <h3>{{ c.titulo }}</h3>
-            <p>{{ c.autor }}@if (c.anio) { · {{ c.anio }} }</p>
+            <p>{{ c.autor }}@if (c.anio) {  {{ c.anio }} }</p>
             <button class="btn btn-sec" type="button" [disabled]="cargandoVistaPrevia() || importando()" (click)="abrirVistaPrevia(c)">Abrir vista previa</button>
           </div>
         </article>
@@ -96,7 +96,7 @@
       <header class="vista-previa-cabecera">
         <div>
           <h2>{{ c.titulo }}</h2>
-          <p>{{ c.autor }}@if (c.anio) { · {{ c.anio }} }</p>
+          <p>{{ c.autor }}@if (c.anio) {  {{ c.anio }} }</p>
         </div>
         <button class="btn btn-sec" type="button" aria-label="Cerrar vista previa" (click)="cerrarVistaPrevia()">Cerrar</button>
       </header>
