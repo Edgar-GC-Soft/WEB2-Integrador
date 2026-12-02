@@ -1,2 +1,2 @@
-// Direccion del backend. Si cambias el puerto en el .env del backend, cambialo aqui tambien.
+// Dirección base del backend que usan los servicios de Angular.
 export const API_URL = 'http://localhost:3000/api';

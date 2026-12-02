@@ -24,13 +24,15 @@ export class RestablecerComponent {
   cargando = signal(false);
   error = signal('');
 
-  // Valida la contraseña nueva y la guarda usando el token del enlace
+  // Valida la contraseña nueva y la guarda usando el token del enlace.
+  // Llama a restablecer() en auth.service.ts.
   enviar() {
     this.error.set('');
     if (!esContrasenaValida(this.nueva)) { this.error.set(MSG_CONTRASENA); return; }
     if (this.nueva !== this.confirmar) { this.error.set('Las contraseñas no coinciden.'); return; }
     this.cargando.set(true);
     this.auth.restablecer(this.token, this.nueva).subscribe({
+      // Si se guardó la contraseña, abre /login (login.component.ts).
       next: (r) => { this.avisos.exito(r.mensaje); this.router.navigate(['/login']); },
       error: (e) => { this.cargando.set(false); this.error.set(mensajeError(e)); }
     });

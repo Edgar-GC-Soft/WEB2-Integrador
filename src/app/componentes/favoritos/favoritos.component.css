@@ -25,6 +25,7 @@ h3 {
   font-weight:400;
   font-size:23px;
 }
+/* Ajustes de diseño para este tamaño de pantalla. */
 @media (max-width:760px) {
   h1 {
     font-size:47px;

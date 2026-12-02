@@ -3,6 +3,7 @@
   <p>Todo el catálogo es gratis. Premium te deja leer a tu manera y guardar todo sin límites.</p>
 </div>
 
+
 <div class="planes">
   <div class="tarjeta plan">
     <div class="etq">Gratuito</div>
@@ -28,6 +29,7 @@
   </div>
 </div>
 
+
 @if (!auth.usuario()) {
   <div class="aviso-caja">Para suscribirte necesitas una cuenta. <a routerLink="/login">Inicia sesión</a> o <a routerLink="/registro">regístrate</a>.</div>
 } @else if (auth.plan(); as plan) {
@@ -49,6 +51,7 @@
       </button>
     </div>
   } @else {
+
     <h2>Suscribirme</h2>
     <p>Pago único de $69 MXN por 30 días de acceso. Sin cargos automáticos.</p>
     @if (plan.estado === 'pago_fallido') { <p class="error">Tu último pago falló. Puedes intentarlo de nuevo.</p> }

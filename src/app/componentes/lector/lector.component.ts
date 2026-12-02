@@ -39,11 +39,13 @@ export class LectorComponent implements OnInit {
     return f ? Math.round(((f.indice + 1) / f.total) * 100) : 0;
   });
 
-  // Registra la lectura y carga los ajustes o el punto guardado
+  // Registra la apertura del libro y recupera los ajustes y el avance.
+  // Usa lector.service.ts y auth.service.ts.
   ngOnInit() {
     this.lector.preferencias().subscribe({ next: (p) => this.prefs.set(p), error: () => {} });
-    this.lector.registrarLectura(this.id).subscribe({ error: () => {} }); // queda en el registro interno de lecturas
+    this.lector.registrarLectura(this.id).subscribe({ error: () => {} });
 
+    // Con continuar=1, el suscriptor vuelve al fragmento guardado.
     const continuar = this.ruta.snapshot.queryParamMap.get('continuar') === '1';
     if (continuar && this.auth.esSuscriptor()) {
       this.lector.punto(this.id).subscribe({
@@ -55,7 +57,8 @@ export class LectorComponent implements OnInit {
     }
   }
 
-  // Pide el fragmento indicado y guarda el progreso de lectura
+  // Pide el fragmento y guarda el avance si hay suscripción.
+  // Usa lector.service.ts y auth.service.ts.
   cargar(n: number) {
     this.cargando.set(true);
     this.error.set('');
@@ -71,16 +74,16 @@ export class LectorComponent implements OnInit {
     });
   }
 
-  // Vuelve a cargar el contenido después de un error
+  // Vuelve a pedir el fragmento que falló.
   reintentar() { this.cargar(this.indiceActual); }
-  // Avanza a la siguiente página o posición
+  // Avanza un fragmento.
   siguiente() { const f = this.fragmento(); if (f && f.indice < f.total - 1) this.cargar(f.indice + 1); }
-  // Retrocede a la página o posición anterior
+  // Retrocede un fragmento.
   anterior() { const f = this.fragmento(); if (f && f.indice > 0) this.cargar(f.indice - 1); }
-  // Ubica al lector en la posición indicada
+  // Abre el fragmento indicado.
   irA(valor: string) { this.cargar(Number(valor)); }
 
-  // Convierte atajos de teclado en acciones de lectura
+  // Cambia de fragmento con las flechas del teclado.
   @HostListener('window:keydown', ['$event'])
   teclas(e: KeyboardEvent) {
     const objetivo = e.target as HTMLElement;
@@ -89,8 +92,8 @@ export class LectorComponent implements OnInit {
     if (e.key === 'ArrowLeft') this.anterior();
   }
 
-  // Personalizacion: solo suscriptores (el backend tambien lo verifica)
-  // Aplica un ajuste nuevo a la lectura
+  // Aplica el ajuste y lo guarda para el suscriptor.
+  // Llama a guardarPreferencias() en lector.service.ts.
   cambiar(cambio: Partial<PreferenciasLector>) {
     const nuevas = { ...this.prefs(), ...cambio };
     this.prefs.set(nuevas);
@@ -98,10 +101,10 @@ export class LectorComponent implements OnInit {
       error: (e) => this.avisos.error(mensajeError(e))
     });
   }
-  // Cambia el tamaño del texto mostrado
+  // Mantiene el tamaño de letra entre 14 y 32.
   cambiarTamano(delta: number) { this.cambiar({ tamanoLetra: Math.min(32, Math.max(14, this.prefs().tamanoLetra + delta)) }); }
-  // Cambia la fuente usada por el lector
+  // Cambia la fuente del texto.
   cambiarTipografia(valor: string) { this.cambiar({ tipografia: valor }); }
-  // Ajusta la separación entre líneas
+  // Ajusta el espacio entre renglones.
   cambiarInterlineado(valor: string) { this.cambiar({ interlineado: Number(valor) }); }
 }

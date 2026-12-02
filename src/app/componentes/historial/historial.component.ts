@@ -19,7 +19,8 @@ export class HistorialComponent implements OnInit {
   cargando = signal(true);
   error = signal('');
 
-  // Carga el historial de lectura para mostrarlo al usuario
+  // Carga el historial de lectura para mostrarlo al usuario.
+  // Llama a historial() en biblioteca.service.ts.
   ngOnInit() {
     this.biblioteca.historial().subscribe({
       next: (h) => { this.items.set(h); this.cargando.set(false); },

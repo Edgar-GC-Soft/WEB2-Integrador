@@ -5,8 +5,8 @@ const { AppError } = require('../middleware/errores');
 const base = config.paypal.urlBase;
 let cache = { token: null, expira: 0 };
 
-// Si PayPal no responde, se informa al usuario sin afectar el resto de la plataforma
-// Envía una solicitud a PayPal y convierte los errores de conexión
+// Envía una solicitud a PayPal y convierte los errores de conexión.
+// Llama a error() en logger.js.
 async function peticion(url, opciones) {
   try {
     return await fetch(url, { ...opciones, signal: AbortSignal.timeout(15000) });
@@ -16,7 +16,8 @@ async function peticion(url, opciones) {
   }
 }
 
-// Obtiene y guarda temporalmente un token de PayPal
+// Obtiene y guarda temporalmente un token de PayPal.
+// Llama a error() en logger.js.
 async function obtenerToken() {
   if (cache.token && Date.now() < cache.expira) return cache.token;
   if (!config.paypal.clientId || !config.paypal.clientSecret) {
@@ -37,7 +38,8 @@ async function obtenerToken() {
   return cache.token;
 }
 
-// Llama a un endpoint de PayPal con el token de acceso
+// Llama a un endpoint de PayPal con el token de acceso.
+// Llama a error() en logger.js.
 async function api(metodo, ruta, cuerpo) {
   const token = await obtenerToken();
   const resp = await peticion(`${base}${ruta}`, {
@@ -55,11 +57,11 @@ async function api(metodo, ruta, cuerpo) {
   return datos;
 }
 
-// Crea una orden de pago
+// Crea una orden de pago.
 const crearOrden = (cuerpo) => api('POST', '/v2/checkout/orders', cuerpo);
-// Consulta una orden de pago
+// Consulta una orden de pago.
 const obtenerOrden = (id) => api('GET', `/v2/checkout/orders/${encodeURIComponent(id)}`);
-// Captura el pago de una orden
+// Captura el pago de una orden.
 const capturarOrden = (id) => api('POST', `/v2/checkout/orders/${encodeURIComponent(id)}/capture`);
 
 module.exports = { obtenerToken, api, crearOrden, obtenerOrden, capturarOrden };

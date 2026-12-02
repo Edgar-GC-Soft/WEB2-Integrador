@@ -2,9 +2,11 @@
   <h1>Mi rincón</h1>
   <div class="tabs"><a routerLink="/colecciones">Colecciones</a><a routerLink="/favoritos" class="on">Favoritos</a></div>
 </div>
+
 @if (!auth.esSuscriptor()) {
   <div class="aviso-caja">Plan gratuito: hasta 5 favoritos ({{ libros().length }}/5). <a routerLink="/planes" style="color:var(--acento);font-weight:700">Suscríbete</a> para tener ilimitados.</div>
 }
+
 @if (cargando()) {
   <p class="vacio">Cargando...</p>
 } @else if (libros().length === 0) {

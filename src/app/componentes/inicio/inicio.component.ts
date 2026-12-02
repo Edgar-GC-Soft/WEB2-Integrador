@@ -24,13 +24,13 @@ export class InicioComponent implements OnInit {
   cargando = signal(true);
   error = signal('');
 
-  // Carga recomendaciones y, si corresponde, libros para continuar leyendo
+  // Carga recomendaciones y, si corresponde, libros para continuar leyendo.
+  // Usa libros.service.ts, auth.service.ts y biblioteca.service.ts.
   ngOnInit() {
     this.libros.recomendaciones().subscribe({
       next: (r) => { this.recomendaciones.set(r); this.cargando.set(false); },
       error: (e) => { this.error.set(mensajeError(e)); this.cargando.set(false); }
     });
-    // "Continuar leyendo" solo para suscriptores
     if (this.auth.esSuscriptor()) {
       this.biblioteca.historial().subscribe({
         next: (h) => this.continuar.set(h.slice(0, 4)),

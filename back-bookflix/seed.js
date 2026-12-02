@@ -1,12 +1,13 @@
-// Crea la base de datos, las tablas y el usuario administrador.  Uso: node seed.js
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcrypt');
 const config = require('./config/config');
 
+// Crea las tablas y prepara la cuenta de administrador.
 (async () => {
   const { host, port, user, password, database } = config.db;
+  // Permite ejecutar todo el esquema SQL en una sola llamada.
   const conexion = await mysql.createConnection({ host, port, user, password, multipleStatements: true });
 
   await conexion.query(

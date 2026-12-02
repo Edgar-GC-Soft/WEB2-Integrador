@@ -21,7 +21,7 @@ export class LoginComponent {
   cargando = signal(false);
   error = signal('');
 
-  // Valida las credenciales, inicia sesión y vuelve a la página solicitada
+  // Revisa el formulario y pasa el correo y la contraseña a login() en auth.service.ts.
   enviar() {
     this.error.set('');
     if (!this.correo.trim() || !this.contrasena) {
@@ -30,6 +30,7 @@ export class LoginComponent {
     }
     this.cargando.set(true);
     this.auth.login(this.correo.trim(), this.contrasena).subscribe({
+      // Vuelve a la ruta guardada en «volver» o abre /inicio (inicio.component.ts).
       next: () => this.router.navigateByUrl(this.ruta.snapshot.queryParamMap.get('volver') || '/inicio'),
       error: (e) => {
         this.cargando.set(false);

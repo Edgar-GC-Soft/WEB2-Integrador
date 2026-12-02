@@ -1,9 +1,12 @@
+
 <h1>Administración</h1>
 <p class="subtitulo">Busca libros, revisa su texto antes de importarlos y administra el catálogo.</p>
+
 
 <div class="tarjeta">
   <h2 style="margin-top:0">Buscar libros para importar</h2>
   <p class="libro-autor">Busca libros de acceso público con texto disponible en Internet Archive. Abre una vista previa antes de importarlos; los libros importados quedan inactivos hasta que los actives.</p>
+
   <form class="fila" (ngSubmit)="buscarLibros()">
     <input type="text" name="consulta" placeholder="Título, autor o tema (ej. don quijote)" [(ngModel)]="consulta" [disabled]="buscando() || importando()">
     <select name="idioma" [(ngModel)]="idioma" aria-label="Idioma" [disabled]="buscando() || importando()">
@@ -19,11 +22,13 @@
     <button class="btn" type="submit" [disabled]="buscando() || importando()">{{ buscando() ? 'Buscando...' : 'Buscar' }}</button>
   </form>
 
+
   @if (buscando()) {
     <p class="vacio">Buscando libros con texto disponible...</p>
   } @else if (busquedaRealizada() && candidatos().length === 0) {
     <p class="vacio">No se encontraron libros nuevos con texto de acceso público.</p>
   }
+
 
   @if (candidatos().length) {
     <div class="resultados-importacion">
@@ -43,11 +48,13 @@
   }
 </div>
 
+
 <h2>Libros importados ({{ total() }})</h2>
 <form class="fila" (ngSubmit)="cargar(1)">
   <input type="search" name="buscar" placeholder="Buscar por título o autor..." [(ngModel)]="buscar">
   <button class="btn btn-sec" type="submit">Buscar</button>
 </form>
+
 
 @if (cargando()) {
   <p class="vacio">Cargando...</p>
@@ -74,12 +81,14 @@
       </tbody>
     </table>
   </div>
+
   <div class="paginacion">
     <button class="btn btn-sec" type="button" [disabled]="pagina() <= 1" (click)="cargar(pagina() - 1)">Anterior</button>
     <span>Página {{ pagina() }} de {{ totalPaginas() }}</span>
     <button class="btn btn-sec" type="button" [disabled]="pagina() >= totalPaginas()" (click)="cargar(pagina() + 1)">Siguiente</button>
   </div>
 }
+
 
 @if (vistaPrevia(); as c) {
   <div class="vista-previa-fondo" (click)="cerrarVistaPrevia()">
@@ -99,6 +108,7 @@
           <p>Para evitar caracteres extraños, usa el botón junto al párrafo exacto donde debe comenzar el libro.</p>
         }
       </div>
+
       <div class="vista-previa-texto">
         @if (cargandoVistaPrevia()) {
           <p class="vacio">Cargando vista previa...</p>
@@ -113,6 +123,7 @@
           <p class="vacio">No se encontró texto legible para mostrar.</p>
         }
       </div>
+
       <footer class="vista-previa-acciones">
         <div class="fila">
           <button class="btn btn-sec" type="button" [disabled]="cargandoVistaPrevia() || !hayAnteriorVistaPrevia()" (click)="anteriorVistaPrevia()">Anterior</button>

@@ -32,6 +32,7 @@ h3 {
   min-height:70vh;
   position:relative;
 }
+/* Ajustes de diseño para este tamaño de pantalla. */
 @media (max-width:760px) {
   .contenedor {
     padding:16px 20px;

@@ -3,9 +3,9 @@ import { CanActivateFn, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { AuthService } from '../servicios/auth.service';
 
-// Solo usuarios con sesion iniciada
-// Protege rutas y redirige si no hay sesión activa
+// Abre /login (login.component.ts) si falta sesión y guarda la ruta en «volver».
 export const authGuard: CanActivateFn = (route, state) => {
+  // Consulta la sesión y el perfil en auth.service.ts.
   const auth = inject(AuthService);
   const router = inject(Router);
   if (!auth.estaLogueado()) {

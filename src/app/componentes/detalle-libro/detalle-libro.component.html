@@ -1,3 +1,4 @@
+
 @if (error()) {
   <p class="error">{{ error() }}</p>
   <a class="btn btn-sec" routerLink="/catalogo">Volver al catálogo</a>
@@ -5,6 +6,7 @@
   <a class="volver" routerLink="/catalogo">← Volver al catálogo</a>
   <div class="detalle">
     <div class="luz"></div>
+
     @if (l.portada) {
       <img class="portada" [src]="l.portada" [alt]="'Portada de ' + l.titulo">
     } @else {
@@ -22,6 +24,7 @@
       <h1>{{ l.titulo }}</h1>
       <div class="detalle-meta">{{ l.autor }}@if (l.anio) {  {{ l.anio }} }  {{ l.idioma === 'es' ? 'Español' : 'Inglés' }}</div>
 
+
       <div class="fila" style="margin-top:6px;gap:12px">
         <a class="btn btn-grande" [routerLink]="['/leer', l.id]">Empezar a leer</a>
         @if (auth.esSuscriptor()) {
@@ -32,10 +35,12 @@
         </button>
       </div>
 
+
       <div class="datos">
         <div><div class="e">Fuente</div><div class="v">Internet Archive</div></div>
         <div><div class="e">Idioma</div><div class="v">{{ l.idioma === 'es' ? 'Español' : 'Inglés' }}</div></div>
       </div>
+
 
       <h3 style="margin:26px 0 12px">Guardar en mi rincón</h3>
       @if (colecciones().length) {

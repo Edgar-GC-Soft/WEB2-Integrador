@@ -1,3 +1,4 @@
+
 <a class="libro-card" [routerLink]="['/libro', libro.id]">
   @if (libro.portada) {
     <img class="portada" [src]="libro.portada" [alt]="'Portada de ' + libro.titulo" loading="lazy">
@@ -9,6 +10,7 @@
       <span class="por">{{ libro.autor }}</span>
     </div>
   }
+
   @if (!repisa) {
     <div>
       <div class="libro-titulo">{{ libro.titulo }}</div>

@@ -4,9 +4,9 @@ import { map } from 'rxjs';
 import { AuthService } from '../servicios/auth.service';
 import { AvisoService } from '../servicios/aviso.service';
 
-// Solo suscriptores; los usuarios gratuitos van a la pantalla de planes con un aviso
-// Verifica la suscripción antes de entrar a una ruta
+// Abre /planes (planes.component.ts) si la cuenta no tiene acceso de suscriptor.
 export const suscriptorGuard: CanActivateFn = () => {
+  // Consulta la sesión y el perfil en auth.service.ts.
   const auth = inject(AuthService);
   const router = inject(Router);
   const avisos = inject(AvisoService);

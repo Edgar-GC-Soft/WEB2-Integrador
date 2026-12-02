@@ -16,7 +16,6 @@ export class AdminComponent implements OnInit {
   private admin = inject(AdminService);
   private avisos = inject(AvisoService);
 
-  // Búsqueda e importación
   consulta = '';
   idioma = 'es';
   limite = 20;
@@ -38,7 +37,6 @@ export class AdminComponent implements OnInit {
   inicioManual = signal(false);
   private historialOffsetsVistaPrevia: number[] = [];
 
-  // Listado
   buscar = '';
   libros = signal<Libro[]>([]);
   total = signal(0);
@@ -47,10 +45,11 @@ export class AdminComponent implements OnInit {
   cargando = signal(false);
   eliminando = signal<number | null>(null);
 
-  // Arranca el componente al entrar y prepara los datos iniciales
+  // Arranca el componente al entrar y prepara los datos iniciales.
   ngOnInit() { this.cargar(1); }
 
-  // Busca libros en Internet Archive y guarda los resultados para revisarlos
+  // Busca libros que se puedan importar al catálogo.
+  // Llama a buscar() en admin.service.ts.
   buscarLibros() {
     if (this.consulta.trim().length < 2) { this.avisos.info('Escribe qué quieres buscar (título, autor o tema).'); return; }
     this.consultaResultados = this.consulta.trim();
@@ -68,7 +67,7 @@ export class AdminComponent implements OnInit {
     });
   }
 
-  // Abre la vista previa del libro seleccionado
+  // Abre la vista previa del libro seleccionado.
   abrirVistaPrevia(candidato: CandidatoImportacion) {
     if (this.cargandoVistaPrevia() || this.importando()) return;
     this.vistaPrevia.set(candidato);
@@ -81,7 +80,7 @@ export class AdminComponent implements OnInit {
     this.cargarVistaPrevia(candidato, 0, 1);
   }
 
-  // Retrocede a la página anterior de la vista previa
+  // Retrocede a la página anterior de la vista previa.
   anteriorVistaPrevia() {
     const candidato = this.vistaPrevia();
     const offset = this.historialOffsetsVistaPrevia[this.historialOffsetsVistaPrevia.length - 1];
@@ -89,7 +88,7 @@ export class AdminComponent implements OnInit {
     this.cargarVistaPrevia(candidato, offset, Math.max(this.numeroMuestraVistaPrevia() - 1, 1), 'anterior');
   }
 
-  // Avanza a la página siguiente de la vista previa
+  // Avanza a la página siguiente de la vista previa.
   siguienteVistaPrevia() {
     const candidato = this.vistaPrevia();
     const offset = this.siguienteOffsetVistaPrevia();
@@ -97,10 +96,11 @@ export class AdminComponent implements OnInit {
     this.cargarVistaPrevia(candidato, offset, this.numeroMuestraVistaPrevia() + 1, 'siguiente');
   }
 
-  // Indica si existe un elemento anterior para navegar
+  // Indica si se puede retroceder en la vista previa.
   hayAnteriorVistaPrevia() { return this.historialOffsetsVistaPrevia.length > 0; }
 
-  // Pide al servidor el texto de la página de vista previa
+  // Pide al servidor el texto de la página de vista previa.
+  // Llama a previsualizar() en admin.service.ts.
   private cargarVistaPrevia(candidato: CandidatoImportacion, offset: number, numero: number, direccion?: 'anterior' | 'siguiente') {
     this.parrafosVistaPrevia.set([]);
     this.errorVistaPrevia.set('');
@@ -125,17 +125,18 @@ export class AdminComponent implements OnInit {
     });
   }
 
-  // Cierra el panel de vista previa
+  // Cierra el panel de vista previa.
   cerrarVistaPrevia() { this.vistaPrevia.set(null); }
 
-  // Guarda el párrafo desde donde empezará el libro importado
+  // Marca el párrafo elegido como inicio del libro.
   establecerInicio(offset: number) {
     if (this.cargandoVistaPrevia() || !this.parrafosVistaPrevia().length) return;
     this.inicioLibroBytes.set(offset);
     this.inicioManual.set(true);
   }
 
-  // Importa el candidato elegido desde el panel administrativo
+  // Importa el candidato elegido desde el panel administrativo.
+  // Llama a importar() en admin.service.ts.
   importarCandidato(candidato: CandidatoImportacion) {
     if (this.cargandoVistaPrevia() || this.errorVistaPrevia() || !this.parrafosVistaPrevia().length) return;
     this.importando.set(true);
@@ -158,7 +159,8 @@ export class AdminComponent implements OnInit {
     });
   }
 
-  // Carga la página indicada de libros administrados
+  // Carga la página indicada de libros administrados.
+  // Llama a listar() en admin.service.ts.
   cargar(pagina: number) {
     this.cargando.set(true);
     this.admin.listar(pagina, this.buscar.trim()).subscribe({
@@ -173,7 +175,8 @@ export class AdminComponent implements OnInit {
     });
   }
 
-  // Activa o desactiva el libro elegido
+  // Activa o desactiva el libro elegido.
+  // Llama a cambiarEstado() en admin.service.ts.
   cambiarEstado(libro: Libro) {
     const activo = !libro.activo;
     this.admin.cambiarEstado(libro.id, activo).subscribe({
@@ -182,7 +185,8 @@ export class AdminComponent implements OnInit {
     });
   }
 
-  // Borra el libro elegido y sus datos relacionados
+  // Borra el libro elegido y sus datos relacionados.
+  // Llama a eliminar() en admin.service.ts.
   eliminar(libro: Libro) {
     if (!confirm(`¿Eliminar "${libro.titulo}"? También se quitará de favoritos, colecciones e historial. Esta acción no se puede deshacer.`)) return;
     this.eliminando.set(libro.id);

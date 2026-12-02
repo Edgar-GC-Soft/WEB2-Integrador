@@ -7,10 +7,11 @@ const mail = require('./mail.service');
 const { AppError } = require('../middleware/errores');
 const { esContrasenaValida, MSG_CONTRASENA } = require('../middleware/validar');
 
-// Convierte un texto en su resumen SHA-256
+// Genera el hash con el que se guarda el token de recuperación.
 const sha256 = (texto) => crypto.createHash('sha256').update(texto).digest('hex');
 
-// Registra una cuenta nueva
+// Registra una cuenta nueva.
+// Guarda la cuenta con usuario.model.js y manda la bienvenida con mail.service.js.
 async function registrar({ nombre, correo, contrasena }) {
   const correoLimpio = correo.trim().toLowerCase();
   if (await usuarioModel.buscarPorCorreo(correoLimpio)) {
@@ -18,21 +19,21 @@ async function registrar({ nombre, correo, contrasena }) {
   }
   const hash = await bcrypt.hash(contrasena, 10);
   const id = await usuarioModel.crear({ nombre: nombre.trim(), correo: correoLimpio, hash });
-  mail.enviarBienvenida({ nombre: nombre.trim(), correo: correoLimpio }); // no se espera: si falla no afecta el registro
+  mail.enviarBienvenida({ nombre: nombre.trim(), correo: correoLimpio });
   return id;
 }
 
-// Comprueba los datos y crea un token de sesión
+// Comprueba los datos y crea un token de sesión.
+// Llama a buscarPorCorreo() en usuario.model.js.
 async function iniciarSesion({ correo, contrasena }) {
   const usuario = await usuarioModel.buscarPorCorreo(String(correo).trim().toLowerCase());
   const correcta = usuario && (await bcrypt.compare(contrasena, usuario.contrasena_hash));
-  // Mensaje generico: no se revela si fallo el correo o la contrasena
   if (!correcta) throw new AppError('Correo o contraseña incorrectos', 401, 'CREDENCIALES_INVALIDAS');
   return jwt.sign({ id: usuario.id_usuario, rol: usuario.rol }, config.jwt.secreto, { expiresIn: config.jwt.expira });
 }
 
-// Siempre responde igual, exista o no el correo
-// Envía un enlace para recuperar la contraseña
+// Envía un enlace para recuperar la contraseña.
+// Busca la cuenta en usuario.model.js y manda el enlace con mail.service.js.
 async function solicitarRecuperacion(correo) {
   const usuario = await usuarioModel.buscarPorCorreo(String(correo || '').trim().toLowerCase());
   if (!usuario) return;
@@ -41,7 +42,8 @@ async function solicitarRecuperacion(correo) {
   mail.enviarRecuperacion(usuario, `${config.frontendUrl}/restablecer/${token}`);
 }
 
-// Cambia la contraseña usando un enlace vigente
+// Cambia la contraseña usando un enlace vigente.
+// Busca el token y actualiza la contraseña con usuario.model.js.
 async function restablecerContrasena(token, nueva) {
   if (!esContrasenaValida(nueva)) throw new AppError(MSG_CONTRASENA, 400, 'DATO_INVALIDO');
   const registro = await usuarioModel.buscarTokenVigente(sha256(String(token || '')));
@@ -50,7 +52,8 @@ async function restablecerContrasena(token, nueva) {
   await usuarioModel.marcarTokenUsado(registro.id_token);
 }
 
-// Cambia la contraseña después de revisar la actual
+// Cambia la contraseña después de revisar la actual.
+// Comprueba y guarda la contraseña con usuario.model.js.
 async function cambiarContrasena(idUsuario, actual, nueva) {
   if (!esContrasenaValida(nueva)) throw new AppError(MSG_CONTRASENA, 400, 'DATO_INVALIDO');
   const usuario = await usuarioModel.buscarPorId(idUsuario);
@@ -60,7 +63,8 @@ async function cambiarContrasena(idUsuario, actual, nueva) {
   await usuarioModel.actualizarContrasena(idUsuario, await bcrypt.hash(nueva, 10));
 }
 
-// Elimina la cuenta después de revisar la contraseña
+// Elimina la cuenta después de revisar la contraseña.
+// Llama a anonimizar() en usuario.model.js para conservar los pagos.
 async function eliminarCuenta(idUsuario, contrasena) {
   const usuario = await usuarioModel.buscarPorId(idUsuario);
   if (!usuario || !(await bcrypt.compare(String(contrasena || ''), usuario.contrasena_hash))) {
@@ -69,7 +73,7 @@ async function eliminarCuenta(idUsuario, contrasena) {
   if (usuario.rol === 'administrador' && (await usuarioModel.contarAdministradores()) <= 1) {
     throw new AppError('No puedes eliminar la única cuenta de administrador', 409, 'ULTIMO_ADMIN');
   }
-  await usuarioModel.eliminar(idUsuario);
+  await usuarioModel.anonimizar(idUsuario);
 }
 
 module.exports = { registrar, iniciarSesion, solicitarRecuperacion, restablecerContrasena, cambiarContrasena, eliminarCuenta };

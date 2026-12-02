@@ -5,12 +5,11 @@ const paypal = require('./paypal.service');
 const mail = require('./mail.service');
 const { AppError } = require('../middleware/errores');
 
-// Convierte una fecha opcional a una fecha de JavaScript
+// Convierte una fecha opcional a una fecha de JavaScript.
 const aFecha = (valor) => (valor ? new Date(valor) : null);
 
-// Plan actual del usuario. Es suscriptor si pago y su mes de acceso aun no termina.
-// Los administradores siempre tienen los beneficios de suscriptor, sin pagar.
-// Devuelve el plan y los beneficios que tiene el usuario
+// Devuelve el plan y los beneficios que tiene el usuario.
+// Llama a buscarPorId() en usuario.model.js.
 async function obtenerPlan(idUsuario) {
   const plan = await planSegunSuscripcion(idUsuario);
   const usuario = await usuarioModel.buscarPorId(idUsuario);
@@ -18,7 +17,8 @@ async function obtenerPlan(idUsuario) {
   return plan;
 }
 
-// Busca el estado de la suscripción más reciente
+// Busca el estado de la suscripción más reciente.
+// Lee y actualiza el estado con suscripcion.model.js.
 async function planSegunSuscripcion(idUsuario) {
   const sub = await suscripcionModel.buscarActualDeUsuario(idUsuario);
   if (!sub) return { esSuscriptor: false, estado: 'ninguna', fechaFin: null };
@@ -31,13 +31,14 @@ async function planSegunSuscripcion(idUsuario) {
   return { esSuscriptor: estado === 'activa', estado, fechaFin: sub.fecha_fin };
 }
 
-// Actualiza el indicador de suscripción guardado en la cuenta
+// Actualiza el indicador de suscripción guardado en la cuenta.
+// Llama a actualizarIndicadorSuscripcion() en usuario.model.js.
 async function sincronizarIndicador(idUsuario) {
   const plan = await obtenerPlan(idUsuario);
   await usuarioModel.actualizarIndicadorSuscripcion(idUsuario, plan.esSuscriptor);
 }
 
-// Suma un mes sin pasar del último día del mes
+// Suma un mes sin pasar del último día del mes.
 function sumarUnMes(fecha) {
   const resultado = new Date(fecha);
   const dia = resultado.getDate();
@@ -48,7 +49,8 @@ function sumarUnMes(fecha) {
   return resultado;
 }
 
-// Crea una orden de pago en PayPal
+// Crea una orden de pago en PayPal.
+// Pide la orden a paypal.service.js y la guarda con suscripcion.model.js.
 async function crearOrden(idUsuario) {
   const plan = await obtenerPlan(idUsuario);
   if (plan.esSuscriptor) throw new AppError('Ya tienes acceso activo a BookFlix', 409, 'SUSCRIPCION_ACTIVA');
@@ -66,6 +68,7 @@ async function crearOrden(idUsuario) {
           brand_name: 'BookFlix',
           user_action: 'PAY_NOW',
           shipping_preference: 'NO_SHIPPING',
+          // PayPal vuelve a /pago-paypal al aprobar y a /planes al cancelar.
           return_url: `${config.frontendUrl}/pago-paypal`,
           cancel_url: `${config.frontendUrl}/planes?paypal=cancel`
         }
@@ -80,7 +83,8 @@ async function crearOrden(idUsuario) {
   return { id: orden.id, total: config.precioMxn, urlPago: enlace.href };
 }
 
-// Verifica y procesa el pago de una orden
+// Verifica y procesa el pago de una orden.
+// Usa suscripcion.model.js, paypal.service.js, usuario.model.js y mail.service.js.
 async function capturarOrden(idUsuario, orderId) {
   if (!orderId) throw new AppError('Falta el identificador de la orden', 400, 'DATO_INVALIDO');
   const sub = await suscripcionModel.buscarPorOrderId(orderId);
@@ -120,6 +124,7 @@ async function capturarOrden(idUsuario, orderId) {
     captura = (unidad && unidad.payments && unidad.payments.captures || [])
       .find((pago) => pago.status === 'COMPLETED');
   }
+  // Compara el importe en centavos y comprueba que esté en pesos mexicanos.
   const montoValido = captura && captura.amount &&
     captura.amount.currency_code === 'MXN' &&
     Math.round(Number(captura.amount.value) * 100) === Math.round(Number(config.precioMxn) * 100);
@@ -135,8 +140,7 @@ async function capturarOrden(idUsuario, orderId) {
     moneda: captura.amount.currency_code,
     fecha: fechaInicio
   });
-  // Pago unico: da un mes de acceso a partir del pago y NO se renueva solo.
-  // Al vencer, el usuario puede volver a pagar desde la pagina de planes.
+  // El pago da acceso durante un mes desde la fecha del cobro.
   const fechaFin = sumarUnMes(fechaInicio);
   await suscripcionModel.actualizar(sub.id_suscripcion, {
     estado: 'activa',
@@ -144,6 +148,7 @@ async function capturarOrden(idUsuario, orderId) {
     fecha_fin: fechaFin
   });
   await sincronizarIndicador(idUsuario);
+  // Envía el comprobante cuando el pago se registra por primera vez.
   if (pagoRegistrado) {
     const usuario = await usuarioModel.buscarPorId(idUsuario);
     await mail.enviarComprobante(usuario, captura.amount.value, captura.amount.currency_code, fechaInicio, fechaFin);
@@ -151,7 +156,8 @@ async function capturarOrden(idUsuario, orderId) {
   return obtenerPlan(idUsuario);
 }
 
-// Recupera el enlace o el resultado de un pago pendiente
+// Recupera el enlace o el resultado de un pago pendiente.
+// Usa suscripcion.model.js y paypal.service.js.
 async function reanudarPagoPendiente(idUsuario) {
   const sub = await suscripcionModel.buscarActualDeUsuario(idUsuario);
   if (!sub || sub.estado !== 'pendiente') {
@@ -174,7 +180,7 @@ async function reanudarPagoPendiente(idUsuario) {
   return { plan: await capturarOrden(idUsuario, sub.paypal_order_id) };
 }
 
-// Devuelve la información pública de los planes
+// Devuelve la información pública de los planes.
 function infoPlanes() {
   return {
     precio: config.precioMxn,

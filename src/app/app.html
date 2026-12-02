@@ -1,8 +1,10 @@
+<!-- Login y registro usan la pantalla completa. -->
 @if (mostrarNav()) {
   <app-nav-bar />
 }
-<!-- En login y registro la vista ocupa toda la pantalla, sin contenedor ni pie -->
+
 <main [class.contenedor]="mostrarNav()">
+  <!-- Aquí Angular muestra la página de la ruta actual. -->
   <router-outlet />
 </main>
 @if (mostrarNav()) {

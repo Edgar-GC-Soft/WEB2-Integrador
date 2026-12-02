@@ -30,7 +30,8 @@ export class PagoPaypalRetornoComponent implements OnInit {
   procesando = signal(true);
   error = signal('');
 
-  // Confirma con PayPal la orden recibida y actualiza el plan
+  // Confirma con PayPal la orden recibida y actualiza el plan.
+  // Llama a capturarOrden() en suscripcion.service.ts.
   ngOnInit() {
     const orderId = this.route.snapshot.queryParamMap.get('token');
     if (!orderId) {

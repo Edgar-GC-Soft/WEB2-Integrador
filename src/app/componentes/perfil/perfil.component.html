@@ -1,8 +1,10 @@
 @if (auth.usuario(); as u) {
+
   <div class="perfil-cab">
     <div class="avatar-grande">{{ u.nombre?.charAt(0) }}</div>
     <div><h1 style="font-size:55px;letter-spacing:-1.5px;margin:0">{{ u.nombre }}</h1><div style="font-size:16px;color:var(--soft)">Cuenta de lector</div></div>
   </div>
+
   <div class="perfil-grid">
     <div class="tarjeta">
       <h2>Tus datos</h2>
@@ -15,6 +17,7 @@
         <button class="btn" type="submit">Guardar nombre</button>
       </form>
     </div>
+
 
     <div class="tarjeta plan-oscuro">
       <div class="etq">Tu plan</div>
@@ -45,6 +48,7 @@
     </div>
 
     <div class="tarjeta">
+
       <h2>Eliminar cuenta</h2>
       <p class="libro-autor">Se borrarán tu cuenta, favoritos, colecciones e historial de lectura. Si tienes acceso pagado vigente, lo perderás y no se hace ningún reembolso. Esta acción no se puede deshacer.</p>
       <form (ngSubmit)="eliminarCuenta()">

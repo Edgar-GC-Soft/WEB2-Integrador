@@ -41,7 +41,8 @@ export class PerfilComponent {
     }
   });
 
-  // Envía el nombre nuevo para actualizar el perfil
+  // Envía el nombre nuevo para actualizar el perfil.
+  // Usa usuario.service.ts y auth.service.ts.
   guardarNombre() {
     if (this.nombre.trim().length < 2) { this.avisos.info('Escribe un nombre válido.'); return; }
     this.usuarioService.actualizarNombre(this.nombre.trim()).subscribe({
@@ -50,7 +51,8 @@ export class PerfilComponent {
     });
   }
 
-  // Valida y envía la nueva contraseña
+  // Valida y envía la nueva contraseña.
+  // Llama a cambiarContrasena() en usuario.service.ts.
   cambiarContrasena() {
     this.errorContrasena.set('');
     if (!this.contrasenaActual) { this.errorContrasena.set('Escribe tu contraseña actual.'); return; }
@@ -61,7 +63,8 @@ export class PerfilComponent {
     });
   }
 
-  // Confirma y solicita la eliminación de la cuenta
+  // Confirma y solicita la eliminación de la cuenta.
+  // Usa usuario.service.ts y auth.service.ts.
   eliminarCuenta() {
     this.errorEliminar.set('');
     if (!this.contrasenaEliminar) { this.errorEliminar.set('Escribe tu contraseña para confirmar.'); return; }

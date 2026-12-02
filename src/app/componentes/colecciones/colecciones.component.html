@@ -2,9 +2,11 @@
   <h1>Mi rincón</h1>
   <div class="tabs"><a routerLink="/colecciones" class="on">Colecciones</a><a routerLink="/favoritos">Favoritos</a></div>
 </div>
+
 @if (!auth.esSuscriptor()) {
   <div class="aviso-caja">Plan gratuito: hasta 2 colecciones ({{ colecciones().length }}/2). <a routerLink="/planes">Suscríbete</a> para tener ilimitadas.</div>
 }
+
 
 <form class="fila espacio" (ngSubmit)="crear()">
   <input type="text" name="nuevoNombre" placeholder="Nombre de la nueva colección" maxlength="100" [(ngModel)]="nuevoNombre">
@@ -16,6 +18,7 @@
 } @else if (colecciones().length === 0) {
   <p class="vacio">Aún no tienes colecciones.</p>
 } @else {
+
   <div class="rincon-grid espacio">
     @for (c of colecciones(); track c.id) {
       <div class="tarjeta">

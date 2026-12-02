@@ -1,3 +1,4 @@
+
 <section class="hero">
   <div class="luz"></div>
   <div class="hero-texto">
@@ -22,15 +23,18 @@
       <div><a class="btn btn-grande" routerLink="/catalogo">Explorar el catálogo</a></div>
     }
   </div>
+
   <div class="ventana-col">
     <div class="ventana llueve">
       <div class="colina c1"></div><div class="colina c2"></div><div class="colina c3"></div>
+
       <i style="left:32%;--h:87px;--d:1.6s;--t:-0.7s"></i><i style="left:79%;--h:80px;--d:1.7s;--t:-0.1s"></i><i style="left:3%;--h:80px;--d:1.4s;--t:-0.5s"></i><i style="left:93%;--h:80px;--d:1.6s;--t:-1.1s"></i><i style="left:52%;--h:90px;--d:2.0s;--t:-0.5s"></i><i style="left:21%;--h:83px;--d:1.5s;--t:-0.0s"></i><i style="left:10%;--h:60px;--d:1.9s;--t:-1.2s"></i><i style="left:40%;--h:99px;--d:1.1s;--t:-1.7s"></i><i style="left:62%;--h:88px;--d:1.8s;--t:-1.8s"></i><i style="left:93%;--h:100px;--d:2.0s;--t:-0.8s"></i><i style="left:75%;--h:78px;--d:2.1s;--t:-0.3s"></i><i style="left:48%;--h:56px;--d:1.1s;--t:-1.0s"></i><i style="left:35%;--h:93px;--d:1.5s;--t:-1.3s"></i><i style="left:40%;--h:76px;--d:1.6s;--t:-0.8s"></i><i style="left:46%;--h:84px;--d:1.7s;--t:-1.2s"></i><i style="left:45%;--h:93px;--d:2.0s;--t:-0.1s"></i>
       <div class="h"></div><div class="v"></div>
     </div>
     <div class="alfeizar"></div>
   </div>
 </section>
+
 
 <h2 style="margin-top:0">¿Cómo está tu tarde?</h2>
 <div class="animos">
@@ -39,6 +43,7 @@
     <a class="animo" routerLink="/catalogo" style="background:#e8cfc0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#4a3f35" stroke-width="1.6" aria-hidden="true"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13"/></svg><div class="t">Clásicos tranquilos</div><div class="s">Los de siempre</div></a>
     <a class="animo" routerLink="/catalogo" style="background:#d7d3e2"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#4a3f35" stroke-width="1.6" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 11-12 0c0-4.5 6-11 6-11z"/></svg><div class="t">Para llorar un poquito</div><div class="s">Con pañuelos cerca</div></a>
 </div>
+
 
 <h2 style="margin-top:56px">{{ recomendaciones()?.tipo === 'afinidad' ? 'Recomendado para ti' : 'Los más leídos' }}</h2>
 @if (cargando()) {

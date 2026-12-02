@@ -1,5 +1,6 @@
 <h1>Lo que has leído</h1>
 <p class="subtitulo">Cada tarde queda guardada aquí, para volver cuando quieras.</p>
+
 @if (cargando()) {
   <p class="vacio">Cargando...</p>
 } @else if (error()) {
@@ -19,6 +20,7 @@
           <a class="t" [routerLink]="['/libro', item.libro.id]">{{ item.libro.titulo }}</a>
           <div class="a">{{ item.libro.autor }}  {{ item.fecha | date: 'dd/MM/yyyy HH:mm' }}</div>
         </div>
+
         <a class="btn" [routerLink]="['/leer', item.libro.id]" [queryParams]="{ continuar: 1 }">Continuar</a>
       </div>
     }

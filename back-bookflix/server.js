@@ -1,3 +1,4 @@
+// Carga el .env antes de leer la configuración.
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
@@ -11,7 +12,8 @@ const { noEncontrado, manejarErrores } = require('./middleware/errores');
 
 const app = express();
 
-// Agrega la columna de inicio si todavía no existe
+// Agrega inicio_bytes en bases creadas antes de esa columna.
+// Llama a query() en db.js.
 async function asegurarColumnaInicioBytes() {
   const [columnas] = await pool.query("SHOW COLUMNS FROM libros LIKE 'inicio_bytes'");
   if (columnas.length) return;
@@ -23,15 +25,20 @@ async function asegurarColumnaInicioBytes() {
 }
 
 app.use(helmet());
-app.use(cors({ origin: config.frontendUrl })); // solo acepta peticiones del frontend
+// Permite solicitudes del navegador desde la dirección del frontend.
+app.use(cors({ origin: config.frontendUrl }));
 app.use(express.json({ limit: '1mb' }));
 
+// Devuelve ok para comprobar que la API está funcionando.
 app.get('/api/salud', (req, res) => res.json({ ok: true }));
+// Monta los grupos de rutas debajo de /api.
 app.use('/api', rutas);
+// Al final, las rutas sin coincidencia pasan al manejador de errores.
 app.use(noEncontrado);
 app.use(manejarErrores);
 
-// Comprueba la base de datos y pone en marcha la API
+// Prueba la conexión a MySQL y arranca la API.
+// Usa db.js y logger.js.
 async function iniciar() {
   try {
     await pool.query('SELECT 1');

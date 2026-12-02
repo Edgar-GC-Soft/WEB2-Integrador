@@ -6,10 +6,13 @@ import { API_URL } from '../util/config';
 export class UsuarioService {
   private http = inject(HttpClient);
 
-  // Envía el nombre nuevo para guardarlo en el perfil
+  // Guarda el nombre nuevo en el perfil.
+  // Envía PUT /api/usuarios/perfil a usuarios.routes.js.
   actualizarNombre(nombre: string) { return this.http.put<{ mensaje: string }>(`${API_URL}/usuarios/perfil`, { nombre }); }
-  // Valida y envía la nueva contraseña
+  // Envía la contraseña actual y la nueva al servidor.
+  // Envía PUT /api/usuarios/contrasena a usuarios.routes.js.
   cambiarContrasena(actual: string, nueva: string) { return this.http.put<{ mensaje: string }>(`${API_URL}/usuarios/contrasena`, { actual, nueva }); }
-  // Confirma y solicita la eliminación de la cuenta
+  // Pide dar de baja la cuenta usando la contraseña.
+  // Envía DELETE /api/usuarios/cuenta a usuarios.routes.js.
   eliminarCuenta(contrasena: string) { return this.http.delete<{ mensaje: string }>(`${API_URL}/usuarios/cuenta`, { body: { contrasena } }); }
 }

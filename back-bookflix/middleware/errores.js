@@ -1,7 +1,7 @@
 const logger = require('../services/logger');
 
 class AppError extends Error {
-  // Crea un error con su estado y código
+  // Crea un error con estado HTTP y código para la API.
   constructor(mensaje, estado = 400, codigo = 'ERROR') {
     super(mensaje);
     this.estado = estado;
@@ -9,24 +9,23 @@ class AppError extends Error {
   }
 }
 
-// Permite usar async/await en los controladores sin try/catch
-// Pasa los errores de una tarea asíncrona al manejador de Express
+// Envía a Express los errores de funciones asíncronas.
 const asyncHandler = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-// Convierte un valor en entero o avisa que no sirve
+// Convierte un dato de la URL en un entero válido.
 function entero(valor, nombre = 'id') {
   const n = Number(valor);
   if (!Number.isInteger(n) || n < 0) throw new AppError(`El valor de "${nombre}" no es válido`, 400, 'DATO_INVALIDO');
   return n;
 }
 
-// Responde cuando la ruta no existe
+// Responde con 404 cuando la ruta no existe.
 function noEncontrado(req, res) {
   res.status(404).json({ mensaje: 'Ruta no encontrada', codigo: 'NO_ENCONTRADO' });
 }
 
-// Formato uniforme de errores: { mensaje, codigo }
-// Devuelve los errores con el mismo formato
+// Devuelve los errores de la API con el mismo formato.
+// Llama a error() en logger.js.
 function manejarErrores(err, req, res, next) { // eslint-disable-line no-unused-vars
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ mensaje: 'El cuerpo de la petición no es un JSON válido', codigo: 'JSON_INVALIDO' });

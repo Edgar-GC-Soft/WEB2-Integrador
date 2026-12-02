@@ -1,5 +1,5 @@
--- Esquema de BookFlix (MySQL 8.4, utf8mb4). seed.js crea la base de datos y ejecuta este archivo.
 
+-- Roles disponibles al crear una cuenta.
 CREATE TABLE IF NOT EXISTS roles (
   id_rol TINYINT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(30) NOT NULL UNIQUE
@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS roles (
 
 INSERT IGNORE INTO roles (nombre) VALUES ('usuario'), ('administrador');
 
+-- Cuentas con el hash de la contraseña y su rol.
 CREATE TABLE IF NOT EXISTS usuarios (
   id_usuario INT AUTO_INCREMENT PRIMARY KEY,
   id_rol TINYINT NOT NULL,
@@ -19,6 +20,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   FOREIGN KEY (id_rol) REFERENCES roles(id_rol)
 );
 
+-- Estado y vigencia de cada orden de PayPal.
 CREATE TABLE IF NOT EXISTS suscripciones (
   id_suscripcion INT AUTO_INCREMENT PRIMARY KEY,
   id_usuario INT NOT NULL,
@@ -30,6 +32,7 @@ CREATE TABLE IF NOT EXISTS suscripciones (
   FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE
 );
 
+-- Cobros confirmados. El ID de PayPal evita registros duplicados.
 CREATE TABLE IF NOT EXISTS pagos (
   id_pago INT AUTO_INCREMENT PRIMARY KEY,
   id_suscripcion INT NOT NULL,
@@ -41,6 +44,7 @@ CREATE TABLE IF NOT EXISTS pagos (
   FOREIGN KEY (id_suscripcion) REFERENCES suscripciones(id_suscripcion) ON DELETE CASCADE
 );
 
+-- Enlaces de recuperación con vencimiento y marca de uso.
 CREATE TABLE IF NOT EXISTS tokens_recuperacion (
   id_token INT AUTO_INCREMENT PRIMARY KEY,
   id_usuario INT NOT NULL,
@@ -51,7 +55,7 @@ CREATE TABLE IF NOT EXISTS tokens_recuperacion (
   FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE
 );
 
--- ol_key = identificador del libro en Open Library (ej. /works/OL123W); ia_id = item de Internet Archive con el texto
+-- Catálogo y referencias al texto en Internet Archive.
 CREATE TABLE IF NOT EXISTS libros (
   id_libro INT AUTO_INCREMENT PRIMARY KEY,
   ol_key VARCHAR(50) NOT NULL UNIQUE,
@@ -68,11 +72,13 @@ CREATE TABLE IF NOT EXISTS libros (
   INDEX idx_libros_autor (autor)
 );
 
+-- Géneros que se usan para filtrar el catálogo.
 CREATE TABLE IF NOT EXISTS categorias (
   id_categoria INT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(80) NOT NULL UNIQUE
 );
 
+-- Relaciona los libros con sus géneros.
 CREATE TABLE IF NOT EXISTS libro_categoria (
   id_libro INT NOT NULL,
   id_categoria INT NOT NULL,
@@ -81,6 +87,7 @@ CREATE TABLE IF NOT EXISTS libro_categoria (
   FOREIGN KEY (id_categoria) REFERENCES categorias(id_categoria) ON DELETE CASCADE
 );
 
+-- Libros que cada usuario marcó como favoritos.
 CREATE TABLE IF NOT EXISTS favoritos (
   id_usuario INT NOT NULL,
   id_libro INT NOT NULL,
@@ -90,6 +97,7 @@ CREATE TABLE IF NOT EXISTS favoritos (
   FOREIGN KEY (id_libro) REFERENCES libros(id_libro) ON DELETE CASCADE
 );
 
+-- Listas de libros creadas por cada usuario.
 CREATE TABLE IF NOT EXISTS colecciones (
   id_coleccion INT AUTO_INCREMENT PRIMARY KEY,
   id_usuario INT NOT NULL,
@@ -98,6 +106,7 @@ CREATE TABLE IF NOT EXISTS colecciones (
   FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE
 );
 
+-- Libros incluidos en cada colección.
 CREATE TABLE IF NOT EXISTS coleccion_libros (
   id_coleccion INT NOT NULL,
   id_libro INT NOT NULL,
@@ -107,7 +116,7 @@ CREATE TABLE IF NOT EXISTS coleccion_libros (
   FOREIGN KEY (id_libro) REFERENCES libros(id_libro) ON DELETE CASCADE
 );
 
--- Solo se muestra a suscriptores, pero la lectura se registra para todos en registro_lecturas
+-- Último fragmento guardado de cada libro por usuario.
 CREATE TABLE IF NOT EXISTS historial_lectura (
   id_usuario INT NOT NULL,
   id_libro INT NOT NULL,
@@ -118,6 +127,7 @@ CREATE TABLE IF NOT EXISTS historial_lectura (
   FOREIGN KEY (id_libro) REFERENCES libros(id_libro) ON DELETE CASCADE
 );
 
+-- Aperturas de libros que ayudan a elegir recomendaciones.
 CREATE TABLE IF NOT EXISTS registro_lecturas (
   id_registro INT AUTO_INCREMENT PRIMARY KEY,
   id_usuario INT NOT NULL,
@@ -129,6 +139,7 @@ CREATE TABLE IF NOT EXISTS registro_lecturas (
   FOREIGN KEY (id_libro) REFERENCES libros(id_libro) ON DELETE CASCADE
 );
 
+-- Ajustes de lectura guardados por cuenta.
 CREATE TABLE IF NOT EXISTS preferencias_lector (
   id_usuario INT PRIMARY KEY,
   modo_oscuro BOOLEAN NOT NULL DEFAULT 0,

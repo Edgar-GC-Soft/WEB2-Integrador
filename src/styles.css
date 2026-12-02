@@ -1,3 +1,4 @@
+/* Colores y tipografías que comparte toda la aplicación. */
 :root {
   --bg:#ece3d3;
   --card:rgba(247,242,233,.92);
@@ -26,6 +27,7 @@ body {
   line-height:1.5;
   background:linear-gradient(180deg,#d3d8d6 0,#e2ddd0 360px,var(--bg) 640px) no-repeat, var(--bg);
 }
+/* Capa de textura que deja pasar los clics. */
 body::before {
   content:'';
   position:fixed;

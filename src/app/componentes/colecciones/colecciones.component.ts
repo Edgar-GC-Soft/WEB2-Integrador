@@ -25,10 +25,11 @@ export class ColeccionesComponent implements OnInit {
   editandoId = signal<number | null>(null);
   nombreEditado = '';
 
-  // Carga las colecciones del usuario al abrir la página
+  // Carga las colecciones del usuario al abrir la página.
   ngOnInit() { this.cargar(); }
 
-  // Actualiza la lista de colecciones desde el servidor
+  // Actualiza la lista de colecciones desde el servidor.
+  // Llama a colecciones() en biblioteca.service.ts.
   cargar() {
     this.biblioteca.colecciones().subscribe({
       next: (c) => { this.colecciones.set(c); this.cargando.set(false); },
@@ -36,19 +37,21 @@ export class ColeccionesComponent implements OnInit {
     });
   }
 
-  // Crea una colección usando el nombre escrito
+  // Crea una colección usando el nombre escrito.
+  // Llama a crearColeccion() en biblioteca.service.ts.
   crear() {
     if (!this.nuevoNombre.trim()) { this.avisos.info('Escribe un nombre para la colección.'); return; }
     this.biblioteca.crearColeccion(this.nuevoNombre.trim()).subscribe({
       next: () => { this.nuevoNombre = ''; this.avisos.exito('Colección creada'); this.cargar(); },
-      error: (e) => this.avisos.error(mensajeError(e)) // aqui llega el aviso del limite del plan gratuito
+      error: (e) => this.avisos.error(mensajeError(e))
     });
   }
 
-  // Copia el nombre actual para editar la colección
+  // Copia el nombre actual para editar la colección.
   empezarEdicion(c: Coleccion) { this.editandoId.set(c.id); this.nombreEditado = c.nombre; }
 
-  // Guarda el nuevo nombre de la colección
+  // Guarda el nuevo nombre de la colección.
+  // Llama a renombrarColeccion() en biblioteca.service.ts.
   guardarNombre(c: Coleccion) {
     if (!this.nombreEditado.trim()) return;
     this.biblioteca.renombrarColeccion(c.id, this.nombreEditado.trim()).subscribe({
@@ -57,7 +60,8 @@ export class ColeccionesComponent implements OnInit {
     });
   }
 
-  // Elimina la colección seleccionada después de confirmar
+  // Elimina la colección seleccionada después de confirmar.
+  // Llama a eliminarColeccion() en biblioteca.service.ts.
   eliminar(c: Coleccion) {
     if (!confirm(`¿Eliminar la colección "${c.nombre}"? Los libros no se borran del catálogo.`)) return;
     this.biblioteca.eliminarColeccion(c.id).subscribe({

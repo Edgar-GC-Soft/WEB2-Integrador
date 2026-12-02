@@ -3,8 +3,7 @@ const { AppError } = require('../middleware/errores');
 
 const USER_AGENT = `BookFlix/1.0 (${config.contactoApi})`;
 
-// Busca libros en Open Library y deja solo los de acceso publico con un item de Internet Archive
-// Busca libros disponibles en Open Library
+// Busca libros disponibles en Open Library.
 async function buscar({ consulta, idioma, limite }) {
   const params = new URLSearchParams({
     q: consulta,

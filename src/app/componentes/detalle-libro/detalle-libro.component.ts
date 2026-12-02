@@ -28,7 +28,8 @@ export class DetalleLibroComponent implements OnInit {
   coleccionElegida = '';
   error = signal('');
 
-  // Carga el libro, sus favoritos y las colecciones disponibles
+  // Carga el libro, sus favoritos y las colecciones disponibles.
+  // Usa libros.service.ts y biblioteca.service.ts.
   ngOnInit() {
     this.libros.obtener(this.id).subscribe({
       next: (l) => this.libro.set(l),
@@ -38,7 +39,8 @@ export class DetalleLibroComponent implements OnInit {
     this.biblioteca.colecciones().subscribe({ next: (c) => this.colecciones.set(c), error: () => {} });
   }
 
-  // Agrega o elimina el libro de favoritos
+  // Agrega o elimina el libro de favoritos.
+  // Llama a agregarFavorito() o quitarFavorito() en biblioteca.service.ts.
   alternarFavorito() {
     const peticion = this.esFavorito() ? this.biblioteca.quitarFavorito(this.id) : this.biblioteca.agregarFavorito(this.id);
     peticion.subscribe({
@@ -46,11 +48,12 @@ export class DetalleLibroComponent implements OnInit {
         this.esFavorito.update((v) => !v);
         this.avisos.exito(this.esFavorito() ? 'Agregado a favoritos' : 'Quitado de favoritos');
       },
-      error: (e) => this.avisos.error(mensajeError(e)) // aqui llega el aviso del limite del plan gratuito
+      error: (e) => this.avisos.error(mensajeError(e))
     });
   }
 
-  // Añade el libro abierto a una colección elegida
+  // Añade el libro abierto a una colección elegida.
+  // Llama a agregarLibro() en biblioteca.service.ts.
   agregarAColeccion() {
     if (!this.coleccionElegida) { this.avisos.info('Elige una colección.'); return; }
     this.biblioteca.agregarLibro(Number(this.coleccionElegida), this.id).subscribe({
