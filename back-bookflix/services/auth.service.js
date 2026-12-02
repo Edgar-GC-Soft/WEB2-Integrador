@@ -7,8 +7,10 @@ const mail = require('./mail.service');
 const { AppError } = require('../middleware/errores');
 const { esContrasenaValida, MSG_CONTRASENA } = require('../middleware/validar');
 
+// Convierte un texto en su resumen SHA-256
 const sha256 = (texto) => crypto.createHash('sha256').update(texto).digest('hex');
 
+// Registra una cuenta nueva
 async function registrar({ nombre, correo, contrasena }) {
   const correoLimpio = correo.trim().toLowerCase();
   if (await usuarioModel.buscarPorCorreo(correoLimpio)) {
@@ -20,6 +22,7 @@ async function registrar({ nombre, correo, contrasena }) {
   return id;
 }
 
+// Comprueba los datos y crea un token de sesión
 async function iniciarSesion({ correo, contrasena }) {
   const usuario = await usuarioModel.buscarPorCorreo(String(correo).trim().toLowerCase());
   const correcta = usuario && (await bcrypt.compare(contrasena, usuario.contrasena_hash));
@@ -29,6 +32,7 @@ async function iniciarSesion({ correo, contrasena }) {
 }
 
 // Siempre responde igual, exista o no el correo
+// Envía un enlace para recuperar la contraseña
 async function solicitarRecuperacion(correo) {
   const usuario = await usuarioModel.buscarPorCorreo(String(correo || '').trim().toLowerCase());
   if (!usuario) return;
@@ -37,6 +41,7 @@ async function solicitarRecuperacion(correo) {
   mail.enviarRecuperacion(usuario, `${config.frontendUrl}/restablecer/${token}`);
 }
 
+// Cambia la contraseña usando un enlace vigente
 async function restablecerContrasena(token, nueva) {
   if (!esContrasenaValida(nueva)) throw new AppError(MSG_CONTRASENA, 400, 'DATO_INVALIDO');
   const registro = await usuarioModel.buscarTokenVigente(sha256(String(token || '')));
@@ -45,6 +50,7 @@ async function restablecerContrasena(token, nueva) {
   await usuarioModel.marcarTokenUsado(registro.id_token);
 }
 
+// Cambia la contraseña después de revisar la actual
 async function cambiarContrasena(idUsuario, actual, nueva) {
   if (!esContrasenaValida(nueva)) throw new AppError(MSG_CONTRASENA, 400, 'DATO_INVALIDO');
   const usuario = await usuarioModel.buscarPorId(idUsuario);
@@ -54,6 +60,7 @@ async function cambiarContrasena(idUsuario, actual, nueva) {
   await usuarioModel.actualizarContrasena(idUsuario, await bcrypt.hash(nueva, 10));
 }
 
+// Elimina la cuenta después de revisar la contraseña
 async function eliminarCuenta(idUsuario, contrasena) {
   const usuario = await usuarioModel.buscarPorId(idUsuario);
   if (!usuario || !(await bcrypt.compare(String(contrasena || ''), usuario.contrasena_hash))) {

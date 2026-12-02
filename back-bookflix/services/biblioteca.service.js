@@ -4,17 +4,20 @@ const libroModel = require('../models/libro.model');
 const suscripcionService = require('./suscripcion.service');
 const { AppError } = require('../middleware/errores');
 
+// Comprueba que el libro exista y esté activo
 async function exigirLibroActivo(idLibro) {
   const libro = await libroModel.obtenerPorId(idLibro);
   if (!libro || !libro.activo) throw new AppError('El libro no existe o no está disponible', 404, 'LIBRO_NO_ENCONTRADO');
 }
 
+// Comprueba que la colección pertenezca al usuario
 async function exigirColeccion(idUsuario, idColeccion) {
   const coleccion = await bibliotecaModel.obtenerColeccion(idUsuario, idColeccion);
   if (!coleccion) throw new AppError('La colección no existe', 404, 'COLECCION_NO_ENCONTRADA');
   return coleccion;
 }
 
+// Limpia y valida el nombre de una colección
 function limpiarNombre(nombre) {
   const limpio = String(nombre || '').trim();
   if (!limpio || limpio.length > 100) throw new AppError('El nombre de la colección debe tener entre 1 y 100 caracteres', 400, 'DATO_INVALIDO');
@@ -22,6 +25,7 @@ function limpiarNombre(nombre) {
 }
 
 // ---------- Favoritos (limite de 5 en el plan gratuito) ----------
+// Agrega un favorito si el plan permite hacerlo
 async function agregarFavorito(idUsuario, idLibro) {
   await exigirLibroActivo(idLibro);
   if (await bibliotecaModel.existeFavorito(idUsuario, idLibro)) return;
@@ -33,6 +37,7 @@ async function agregarFavorito(idUsuario, idLibro) {
 }
 
 // ---------- Colecciones (limite de 2 en el plan gratuito) ----------
+// Crea una colección si el plan permite hacerlo
 async function crearColeccion(idUsuario, nombre) {
   const limpio = limpiarNombre(nombre);
   const plan = await suscripcionService.obtenerPlan(idUsuario);
@@ -43,27 +48,32 @@ async function crearColeccion(idUsuario, nombre) {
   return { id, nombre: limpio, totalLibros: 0 };
 }
 
+// Devuelve una colección con sus libros
 async function obtenerColeccion(idUsuario, idColeccion) {
   const coleccion = await exigirColeccion(idUsuario, idColeccion);
   return { ...coleccion, libros: await bibliotecaModel.listarLibrosColeccion(idColeccion) };
 }
 
+// Cambia el nombre de una colección propia
 async function renombrarColeccion(idUsuario, idColeccion, nombre) {
   await exigirColeccion(idUsuario, idColeccion);
   await bibliotecaModel.renombrarColeccion(idColeccion, limpiarNombre(nombre));
 }
 
+// Borra una colección propia
 async function eliminarColeccion(idUsuario, idColeccion) {
   await exigirColeccion(idUsuario, idColeccion);
   await bibliotecaModel.eliminarColeccion(idColeccion);
 }
 
+// Agrega un libro activo a una colección propia
 async function agregarLibroAColeccion(idUsuario, idColeccion, idLibro) {
   await exigirColeccion(idUsuario, idColeccion);
   await exigirLibroActivo(idLibro);
   await bibliotecaModel.agregarLibroColeccion(idColeccion, idLibro);
 }
 
+// Quita un libro de una colección propia
 async function quitarLibroDeColeccion(idUsuario, idColeccion, idLibro) {
   await exigirColeccion(idUsuario, idColeccion);
   await bibliotecaModel.quitarLibroColeccion(idColeccion, idLibro);

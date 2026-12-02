@@ -4,6 +4,7 @@ const LIMITE = 10;
 
 // Usuarios sin lecturas: los mas leidos. Usuarios con lecturas: libros de sus categorias y autores
 // favoritos que aun no han leido (si faltan, se completa con los mas leidos).
+// Elige recomendaciones según las lecturas del usuario
 async function obtenerParaUsuario(idUsuario) {
   const lecturas = await lecturaModel.contarLecturasDeUsuario(idUsuario);
   if (lecturas === 0) {

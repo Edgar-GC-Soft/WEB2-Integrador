@@ -24,6 +24,7 @@ export class RestablecerComponent {
   cargando = signal(false);
   error = signal('');
 
+  // Valida la contraseña nueva y la guarda usando el token del enlace
   enviar() {
     this.error.set('');
     if (!esContrasenaValida(this.nueva)) { this.error.set(MSG_CONTRASENA); return; }

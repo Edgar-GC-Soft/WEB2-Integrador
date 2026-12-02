@@ -14,6 +14,7 @@ const PREFERENCIAS_POR_DEFECTO = { modoOscuro: false, tamanoLetra: 18, tipografi
 const TIPOGRAFIAS = ['serif', 'sans', 'mono'];
 
 // Los textos se guardan en disco la primera vez que se leen (copia local)
+// Carga los fragmentos desde la memoria, el disco o Internet Archive
 async function cargarFragmentos(libro) {
   if (memoria.has(libro.id_libro)) return memoria.get(libro.id_libro);
 
@@ -46,6 +47,7 @@ async function cargarFragmentos(libro) {
   return fragmentos;
 }
 
+// Borra el texto guardado para un libro
 function eliminarCacheLibro(idLibro) {
   memoria.delete(idLibro);
   const archivo = path.join(CARPETA_CACHE, `${idLibro}.json`);
@@ -56,6 +58,7 @@ function eliminarCacheLibro(idLibro) {
   }
 }
 
+// Devuelve el fragmento solicitado al usuario
 async function obtenerFragmento(idLibro, indice, usuario) {
   const libro = await libroModel.obtenerFila(idLibro);
   if (!libro || (!libro.activo && usuario.rol !== 'administrador')) {
@@ -66,17 +69,20 @@ async function obtenerFragmento(idLibro, indice, usuario) {
   return { titulo: libro.titulo, indice: i, total: fragmentos.length, parrafos: fragmentos[i] };
 }
 
+// Registra que el usuario abrió el libro
 async function registrarLectura(idUsuario, idLibro) {
   const libro = await libroModel.obtenerFila(idLibro);
   if (!libro) throw new AppError('El libro no existe', 404, 'LIBRO_NO_ENCONTRADO');
   await lecturaModel.registrarLectura(idUsuario, idLibro);
 }
 
+// Devuelve las preferencias guardadas o las predeterminadas
 async function obtenerPreferencias(idUsuario, esSuscriptor) {
   if (!esSuscriptor) return PREFERENCIAS_POR_DEFECTO;
   return (await lecturaModel.obtenerPreferencias(idUsuario)) || PREFERENCIAS_POR_DEFECTO;
 }
 
+// Limpia, guarda y devuelve las preferencias del lector
 async function guardarPreferencias(idUsuario, datos) {
   const p = {
     modoOscuro: datos.modoOscuro === true,

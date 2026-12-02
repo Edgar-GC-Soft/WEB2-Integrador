@@ -27,11 +27,13 @@ export class CatalogoComponent implements OnInit {
   cargando = signal(false);
   error = signal('');
 
+  // Carga las categorías y la primera página del catálogo
   ngOnInit() {
     this.librosService.categorias().subscribe({ next: (c) => this.categorias.set(c), error: () => {} });
     this.cargar(1);
   }
 
+  // Busca libros con los filtros actuales y actualiza la página del catálogo
   cargar(pagina: number) {
     this.cargando.set(true);
     this.error.set('');

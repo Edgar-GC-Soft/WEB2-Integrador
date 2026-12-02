@@ -11,6 +11,7 @@ const { noEncontrado, manejarErrores } = require('./middleware/errores');
 
 const app = express();
 
+// Agrega la columna de inicio si todavía no existe
 async function asegurarColumnaInicioBytes() {
   const [columnas] = await pool.query("SHOW COLUMNS FROM libros LIKE 'inicio_bytes'");
   if (columnas.length) return;
@@ -30,6 +31,7 @@ app.use('/api', rutas);
 app.use(noEncontrado);
 app.use(manejarErrores);
 
+// Comprueba la base de datos y pone en marcha la API
 async function iniciar() {
   try {
     await pool.query('SELECT 1');

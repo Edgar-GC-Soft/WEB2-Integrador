@@ -2,16 +2,19 @@ const pool = require('../config/db');
 const { COLUMNAS, formatear } = require('./libro.model');
 
 // ---------- Registro interno de lecturas (todos los usuarios) ----------
+// Guarda que el usuario abrió un libro
 async function registrarLectura(idUsuario, idLibro) {
   await pool.query('INSERT INTO registro_lecturas (id_usuario, id_libro) VALUES (?, ?)', [idUsuario, idLibro]);
 }
 
+// Cuenta las lecturas del usuario
 async function contarLecturasDeUsuario(idUsuario) {
   const [[r]] = await pool.query('SELECT COUNT(*) AS total FROM registro_lecturas WHERE id_usuario = ?', [idUsuario]);
   return r.total;
 }
 
 // ---------- Historial / ultimo punto de lectura (solo suscriptores) ----------
+// Guarda el punto donde quedó el usuario
 async function guardarPunto(idUsuario, idLibro, punto) {
   await pool.query(
     `INSERT INTO historial_lectura (id_usuario, id_libro, ultimo_punto) VALUES (?, ?, ?)
@@ -20,11 +23,13 @@ async function guardarPunto(idUsuario, idLibro, punto) {
   );
 }
 
+// Busca el último punto guardado
 async function obtenerPunto(idUsuario, idLibro) {
   const [[f]] = await pool.query('SELECT ultimo_punto FROM historial_lectura WHERE id_usuario = ? AND id_libro = ?', [idUsuario, idLibro]);
   return f ? f.ultimo_punto : 0;
 }
 
+// Lista el historial de lectura del usuario
 async function listarHistorial(idUsuario, limite = 50) {
   const [filas] = await pool.query(
     `SELECT ${COLUMNAS}, h.ultimo_punto, h.fecha_ultima_lectura
@@ -36,11 +41,13 @@ async function listarHistorial(idUsuario, limite = 50) {
 }
 
 // ---------- Preferencias del lector ----------
+// Busca las preferencias guardadas
 async function obtenerPreferencias(idUsuario) {
   const [[f]] = await pool.query('SELECT * FROM preferencias_lector WHERE id_usuario = ?', [idUsuario]);
   return f ? { modoOscuro: !!f.modo_oscuro, tamanoLetra: f.tamano_letra, tipografia: f.tipografia, interlineado: Number(f.interlineado) } : null;
 }
 
+// Guarda las preferencias del lector
 async function guardarPreferencias(idUsuario, p) {
   await pool.query(
     `INSERT INTO preferencias_lector (id_usuario, modo_oscuro, tamano_letra, tipografia, interlineado) VALUES (?, ?, ?, ?, ?)
@@ -51,6 +58,7 @@ async function guardarPreferencias(idUsuario, p) {
 }
 
 // ---------- Datos para recomendaciones ----------
+// Lista los libros más leídos
 async function masLeidos(limite) {
   const [filas] = await pool.query(
     `SELECT ${COLUMNAS}, COUNT(r.id_registro) AS lecturas
@@ -61,6 +69,7 @@ async function masLeidos(limite) {
   return filas.map(formatear);
 }
 
+// Busca las categorías que más lee el usuario
 async function categoriasTopDeUsuario(idUsuario, limite = 3) {
   const [filas] = await pool.query(
     `SELECT lc.id_categoria FROM registro_lecturas r JOIN libro_categoria lc ON lc.id_libro = r.id_libro
@@ -70,6 +79,7 @@ async function categoriasTopDeUsuario(idUsuario, limite = 3) {
   return filas.map((f) => f.id_categoria);
 }
 
+// Busca los autores que más lee el usuario
 async function autoresTopDeUsuario(idUsuario, limite = 3) {
   const [filas] = await pool.query(
     `SELECT l.autor FROM registro_lecturas r JOIN libros l ON l.id_libro = r.id_libro
@@ -80,6 +90,7 @@ async function autoresTopDeUsuario(idUsuario, limite = 3) {
 }
 
 // Libros activos de esas categorias o autores que el usuario aun no ha leido
+// Busca recomendaciones que el usuario todavía no ha leído
 async function candidatosParaUsuario(idUsuario, categorias, autores, limite) {
   const [filas] = await pool.query(
     `SELECT ${COLUMNAS},

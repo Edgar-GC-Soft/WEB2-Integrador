@@ -26,6 +26,7 @@ export class PlanesComponent implements OnInit {
   actualizando = signal(false);
   errorPago = signal('');
 
+  // Carga los planes y avisa si el usuario canceló el pago
   ngOnInit() {
     if (this.route.snapshot.queryParamMap.get('paypal') === 'cancel') {
       this.errorPago.set('Cancelaste el pago. No se realizó ningún cobro.');
@@ -36,6 +37,7 @@ export class PlanesComponent implements OnInit {
     });
   }
 
+  // Crea la orden de pago y abre el proveedor seleccionado
   iniciarPago() {
     this.procesando.set(true);
     this.errorPago.set('');
@@ -45,6 +47,7 @@ export class PlanesComponent implements OnInit {
     });
   }
 
+  // Consulta el estado del pago y actualiza la interfaz
   actualizarEstado() {
     this.actualizando.set(true);
     this.suscripcion.reanudarPagoPendiente().subscribe({

@@ -5,10 +5,12 @@ const paypal = require('./paypal.service');
 const mail = require('./mail.service');
 const { AppError } = require('../middleware/errores');
 
+// Convierte una fecha opcional a una fecha de JavaScript
 const aFecha = (valor) => (valor ? new Date(valor) : null);
 
 // Plan actual del usuario. Es suscriptor si pago y su mes de acceso aun no termina.
 // Los administradores siempre tienen los beneficios de suscriptor, sin pagar.
+// Devuelve el plan y los beneficios que tiene el usuario
 async function obtenerPlan(idUsuario) {
   const plan = await planSegunSuscripcion(idUsuario);
   const usuario = await usuarioModel.buscarPorId(idUsuario);
@@ -16,6 +18,7 @@ async function obtenerPlan(idUsuario) {
   return plan;
 }
 
+// Busca el estado de la suscripción más reciente
 async function planSegunSuscripcion(idUsuario) {
   const sub = await suscripcionModel.buscarActualDeUsuario(idUsuario);
   if (!sub) return { esSuscriptor: false, estado: 'ninguna', fechaFin: null };
@@ -28,11 +31,13 @@ async function planSegunSuscripcion(idUsuario) {
   return { esSuscriptor: estado === 'activa', estado, fechaFin: sub.fecha_fin };
 }
 
+// Actualiza el indicador de suscripción guardado en la cuenta
 async function sincronizarIndicador(idUsuario) {
   const plan = await obtenerPlan(idUsuario);
   await usuarioModel.actualizarIndicadorSuscripcion(idUsuario, plan.esSuscriptor);
 }
 
+// Suma un mes sin pasar del último día del mes
 function sumarUnMes(fecha) {
   const resultado = new Date(fecha);
   const dia = resultado.getDate();
@@ -43,6 +48,7 @@ function sumarUnMes(fecha) {
   return resultado;
 }
 
+// Crea una orden de pago en PayPal
 async function crearOrden(idUsuario) {
   const plan = await obtenerPlan(idUsuario);
   if (plan.esSuscriptor) throw new AppError('Ya tienes acceso activo a BookFlix', 409, 'SUSCRIPCION_ACTIVA');
@@ -74,6 +80,7 @@ async function crearOrden(idUsuario) {
   return { id: orden.id, total: config.precioMxn, urlPago: enlace.href };
 }
 
+// Verifica y procesa el pago de una orden
 async function capturarOrden(idUsuario, orderId) {
   if (!orderId) throw new AppError('Falta el identificador de la orden', 400, 'DATO_INVALIDO');
   const sub = await suscripcionModel.buscarPorOrderId(orderId);
@@ -144,6 +151,7 @@ async function capturarOrden(idUsuario, orderId) {
   return obtenerPlan(idUsuario);
 }
 
+// Recupera el enlace o el resultado de un pago pendiente
 async function reanudarPagoPendiente(idUsuario) {
   const sub = await suscripcionModel.buscarActualDeUsuario(idUsuario);
   if (!sub || sub.estado !== 'pendiente') {
@@ -166,6 +174,7 @@ async function reanudarPagoPendiente(idUsuario) {
   return { plan: await capturarOrden(idUsuario, sub.paypal_order_id) };
 }
 
+// Devuelve la información pública de los planes
 function infoPlanes() {
   return {
     precio: config.precioMxn,

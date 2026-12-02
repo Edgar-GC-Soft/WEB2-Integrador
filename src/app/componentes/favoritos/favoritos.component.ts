@@ -22,6 +22,7 @@ export class FavoritosComponent implements OnInit {
   libros = signal<Libro[]>([]);
   cargando = signal(true);
 
+  // Carga los libros marcados como favoritos
   ngOnInit() {
     this.biblioteca.favoritos().subscribe({
       next: (l) => { this.libros.set(l); this.cargando.set(false); },
@@ -29,6 +30,7 @@ export class FavoritosComponent implements OnInit {
     });
   }
 
+  // Quita el libro seleccionado de favoritos
   quitar(libro: Libro) {
     this.biblioteca.quitarFavorito(libro.id).subscribe({
       next: () => this.libros.update((lista) => lista.filter((l) => l.id !== libro.id)),

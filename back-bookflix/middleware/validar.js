@@ -2,11 +2,13 @@ const { AppError } = require('./errores');
 
 const REGEX_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Revisa que el correo tenga un formato válido
 const esCorreoValido = (c) => typeof c === 'string' && REGEX_CORREO.test(c.trim());
-// Minimo 8 caracteres, con letras y numeros
+// Comprueba que la contraseña tenga ocho caracteres como mínimo, además de letras y números
 const esContrasenaValida = (p) => typeof p === 'string' && p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
 const MSG_CONTRASENA = 'La contraseña debe tener al menos 8 caracteres, con letras y números';
 
+// Comprueba los datos que llegan al crear una cuenta
 function validarRegistro(req, res, next) {
   const { nombre, correo, contrasena, aceptaPrivacidad, mayorEdad } = req.body;
   if (!nombre || String(nombre).trim().length < 2) return next(new AppError('Escribe tu nombre', 400, 'DATO_INVALIDO'));
@@ -17,6 +19,7 @@ function validarRegistro(req, res, next) {
   next();
 }
 
+// Comprueba que el inicio de sesión tenga sus datos
 function validarLogin(req, res, next) {
   const { correo, contrasena } = req.body;
   if (!correo || !contrasena) return next(new AppError('Escribe tu correo y contraseña', 400, 'DATO_INVALIDO'));

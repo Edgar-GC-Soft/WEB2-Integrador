@@ -4,6 +4,7 @@ const { AppError, asyncHandler } = require('./errores');
 const suscripcionService = require('../services/suscripcion.service');
 
 // Valida el token JWT y deja los datos del usuario en req.usuario
+// Revisa el token y guarda los datos del usuario
 function verificarToken(req, res, next) {
   const [tipo, token] = (req.headers.authorization || '').split(' ');
   if (tipo !== 'Bearer' || !token) {
@@ -19,6 +20,7 @@ function verificarToken(req, res, next) {
 }
 
 // Ejemplo: requerirRol('administrador')
+// Deja pasar solo a los roles indicados
 const requerirRol = (...roles) => (req, res, next) =>
   roles.includes(req.usuario.rol)
     ? next()

@@ -41,6 +41,7 @@ export class PerfilComponent {
     }
   });
 
+  // Envía el nombre nuevo para actualizar el perfil
   guardarNombre() {
     if (this.nombre.trim().length < 2) { this.avisos.info('Escribe un nombre válido.'); return; }
     this.usuarioService.actualizarNombre(this.nombre.trim()).subscribe({
@@ -49,6 +50,7 @@ export class PerfilComponent {
     });
   }
 
+  // Valida y envía la nueva contraseña
   cambiarContrasena() {
     this.errorContrasena.set('');
     if (!this.contrasenaActual) { this.errorContrasena.set('Escribe tu contraseña actual.'); return; }
@@ -59,6 +61,7 @@ export class PerfilComponent {
     });
   }
 
+  // Confirma y solicita la eliminación de la cuenta
   eliminarCuenta() {
     this.errorEliminar.set('');
     if (!this.contrasenaEliminar) { this.errorEliminar.set('Escribe tu contraseña para confirmar.'); return; }

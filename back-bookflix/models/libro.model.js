@@ -5,6 +5,7 @@ const COLUMNAS = `l.id_libro, l.titulo, l.autor, l.idioma, l.anio_publicacion, l
   (SELECT GROUP_CONCAT(c.nombre SEPARATOR '||') FROM libro_categoria lc
      JOIN categorias c ON c.id_categoria = lc.id_categoria WHERE lc.id_libro = l.id_libro) AS categorias`;
 
+// Da al libro el formato que usa la aplicación
 function formatear(f) {
   return {
     id: f.id_libro,
@@ -19,6 +20,7 @@ function formatear(f) {
   };
 }
 
+// Busca libros y los entrega en páginas
 async function listar({ buscar, categoria, idioma, pagina, porPagina, soloActivos }) {
   const donde = [];
   const params = [];
@@ -45,17 +47,20 @@ async function listar({ buscar, categoria, idioma, pagina, porPagina, soloActivo
   return { libros: filas.map(formatear), total };
 }
 
+// Busca un libro por su identificador
 async function obtenerPorId(id) {
   const [[f]] = await pool.query(`SELECT ${COLUMNAS} FROM libros l WHERE l.id_libro = ?`, [id]);
   return f ? formatear(f) : null;
 }
 
 // Fila completa (incluye ia_id), solo para uso interno del backend
+// Obtiene la fila completa para uso interno
 async function obtenerFila(id) {
   const [[f]] = await pool.query('SELECT * FROM libros WHERE id_libro = ?', [id]);
   return f || null;
 }
 
+// Lista las categorías de libros activos
 async function listarCategorias() {
   const [filas] = await pool.query(
     `SELECT DISTINCT c.nombre FROM categorias c
@@ -66,11 +71,13 @@ async function listarCategorias() {
   return filas.map((f) => f.nombre);
 }
 
+// Comprueba si ya existe un libro con esta clave de Open Library
 async function existePorOlKey(olKey) {
   const [[f]] = await pool.query('SELECT id_libro FROM libros WHERE ol_key = ?', [olKey]);
   return !!f;
 }
 
+// Guarda un libro nuevo y devuelve su identificador
 async function crear({ olKey, iaId, inicioBytes = 0, titulo, autor, idioma, anio, coverId }) {
   const [r] = await pool.query(
     'INSERT INTO libros (ol_key, ia_id, inicio_bytes, titulo, autor, idioma, anio_publicacion, cover_id, activo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)',
@@ -79,17 +86,20 @@ async function crear({ olKey, iaId, inicioBytes = 0, titulo, autor, idioma, anio
   return r.insertId;
 }
 
+// Asocia una categoría con el libro
 async function asignarCategoria(idLibro, nombre) {
   await pool.query('INSERT IGNORE INTO categorias (nombre) VALUES (?)', [nombre]);
   const [[c]] = await pool.query('SELECT id_categoria FROM categorias WHERE nombre = ?', [nombre]);
   await pool.query('INSERT IGNORE INTO libro_categoria (id_libro, id_categoria) VALUES (?, ?)', [idLibro, c.id_categoria]);
 }
 
+// Activa o desactiva un libro
 async function cambiarEstado(id, activo) {
   const [r] = await pool.query('UPDATE libros SET activo = ? WHERE id_libro = ?', [activo ? 1 : 0, id]);
   return r.affectedRows;
 }
 
+// Borra un libro
 async function eliminar(id) {
   const [r] = await pool.query('DELETE FROM libros WHERE id_libro = ?', [id]);
   return r.affectedRows;

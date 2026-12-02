@@ -5,6 +5,7 @@ import { AuthService } from '../servicios/auth.service';
 import { AvisoService } from '../servicios/aviso.service';
 
 // Solo suscriptores; los usuarios gratuitos van a la pantalla de planes con un aviso
+// Verifica la suscripción antes de entrar a una ruta
 export const suscriptorGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);

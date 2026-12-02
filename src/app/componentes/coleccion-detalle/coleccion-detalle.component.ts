@@ -21,6 +21,7 @@ export class ColeccionDetalleComponent implements OnInit {
   coleccion = signal<ColeccionDetalle | null>(null);
   error = signal('');
 
+  // Carga la colección elegida y muestra sus libros
   ngOnInit() {
     this.biblioteca.obtenerColeccion(this.id).subscribe({
       next: (c) => this.coleccion.set(c),
@@ -28,6 +29,7 @@ export class ColeccionDetalleComponent implements OnInit {
     });
   }
 
+  // Quita el libro elegido de la colección
   quitar(libro: Libro) {
     this.biblioteca.quitarLibro(this.id, libro.id).subscribe({
       next: () => this.coleccion.update((c) => (c ? { ...c, libros: c.libros.filter((l) => l.id !== libro.id) } : c)),

@@ -19,6 +19,7 @@ export class RecuperarComponent {
   error = signal('');
   mensaje = signal('');
 
+  // Solicita el envío de instrucciones para recuperar la cuenta
   enviar() {
     this.error.set('');
     if (!esCorreoValido(this.correo)) { this.error.set('Escribe un correo válido.'); return; }

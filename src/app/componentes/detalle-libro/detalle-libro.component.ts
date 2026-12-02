@@ -28,6 +28,7 @@ export class DetalleLibroComponent implements OnInit {
   coleccionElegida = '';
   error = signal('');
 
+  // Carga el libro, sus favoritos y las colecciones disponibles
   ngOnInit() {
     this.libros.obtener(this.id).subscribe({
       next: (l) => this.libro.set(l),
@@ -37,6 +38,7 @@ export class DetalleLibroComponent implements OnInit {
     this.biblioteca.colecciones().subscribe({ next: (c) => this.colecciones.set(c), error: () => {} });
   }
 
+  // Agrega o elimina el libro de favoritos
   alternarFavorito() {
     const peticion = this.esFavorito() ? this.biblioteca.quitarFavorito(this.id) : this.biblioteca.agregarFavorito(this.id);
     peticion.subscribe({
@@ -48,6 +50,7 @@ export class DetalleLibroComponent implements OnInit {
     });
   }
 
+  // Añade el libro abierto a una colección elegida
   agregarAColeccion() {
     if (!this.coleccionElegida) { this.avisos.info('Elige una colección.'); return; }
     this.biblioteca.agregarLibro(Number(this.coleccionElegida), this.id).subscribe({

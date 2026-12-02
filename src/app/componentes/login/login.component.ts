@@ -21,6 +21,7 @@ export class LoginComponent {
   cargando = signal(false);
   error = signal('');
 
+  // Valida las credenciales, inicia sesión y vuelve a la página solicitada
   enviar() {
     this.error.set('');
     if (!this.correo.trim() || !this.contrasena) {

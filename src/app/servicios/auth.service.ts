@@ -27,10 +27,12 @@ export class AuthService {
     }
   }
 
+  // Envía los datos de registro al servidor
   registrar(datos: { nombre: string; correo: string; contrasena: string; aceptaPrivacidad: boolean; mayorEdad: boolean }) {
     return this.http.post<{ mensaje: string }>(`${API_URL}/auth/registro`, datos);
   }
 
+  // Envía las credenciales y recupera el perfil
   login(correo: string, contrasena: string): Observable<Perfil> {
     return this.http.post<{ token: string }>(`${API_URL}/auth/login`, { correo, contrasena }).pipe(
       tap((r) => localStorage.setItem('bf_token', r.token)),
@@ -38,6 +40,7 @@ export class AuthService {
     );
   }
 
+  // Obtiene el perfil actual y actualiza la sesión
   cargarPerfil(): Observable<Perfil> {
     return this.http.get<Perfil>(`${API_URL}/usuarios/perfil`).pipe(
       tap((p) => {
@@ -53,14 +56,17 @@ export class AuthService {
     return this.cargarPerfil().pipe(map(() => true), catchError(() => of(false)));
   }
 
+  // Solicita al servidor que envíe instrucciones de recuperación
   recuperar(correo: string) {
     return this.http.post<{ mensaje: string }>(`${API_URL}/auth/recuperar`, { correo });
   }
 
+  // Envía la nueva contraseña con el token recibido
   restablecer(token: string, contrasena: string) {
     return this.http.post<{ mensaje: string }>(`${API_URL}/auth/restablecer`, { token, contrasena });
   }
 
+  // Cierra la sesión y limpia la información guardada
   logout() {
     localStorage.removeItem('bf_token');
     this.usuario.set(null);

@@ -1,6 +1,7 @@
 const suscripcionService = require('../services/suscripcion.service');
 const { asyncHandler } = require('../middleware/errores');
 
+// Muestra los planes disponibles
 exports.planes = (req, res) => res.json(suscripcionService.infoPlanes());
 
 exports.estado = asyncHandler(async (req, res) => {

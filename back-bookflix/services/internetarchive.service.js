@@ -2,11 +2,13 @@ const config = require('../config/config');
 const { USER_AGENT } = require('./openlibrary.service');
 const { AppError } = require('../middleware/errores');
 
+// Arma la dirección del texto en Internet Archive
 const urlTexto = (ia) => `https://archive.org/download/${encodeURIComponent(ia)}/${encodeURIComponent(ia)}_djvu.txt`;
 const MAX_BYTES_VISTA_PREVIA = 24000;
 const MAX_PARRAFOS_VISTA_PREVIA = 40;
 
 // Comprueba (pidiendo solo los primeros bytes) que el item tenga texto disponible
+// Comprueba si hay texto disponible desde la posición indicada
 async function tieneTexto(ia, offset = 0) {
   try {
     const resp = await fetch(urlTexto(ia), {
@@ -20,6 +22,7 @@ async function tieneTexto(ia, offset = 0) {
   }
 }
 
+// Busca el primer libro que tenga texto
 async function primerIdConTexto(ids) {
   for (const ia of ids.slice(0, 3)) {
     if (await tieneTexto(ia)) return ia;
@@ -27,11 +30,13 @@ async function primerIdConTexto(ids) {
   return null;
 }
 
+// Salta el primer párrafo del texto
 function saltarParrafoInicial(texto) {
   const separador = /\r?\n\r?\n/.exec(texto);
   return separador ? texto.slice(separador.index + separador[0].length) : texto;
 }
 
+// Descarga el texto desde la posición indicada
 async function descargarTexto(ia, offset = 0) {
   const inicio = Number(offset);
   if (!Number.isSafeInteger(inicio) || inicio < 0) throw new AppError('La posición de lectura no es válida.', 400, 'DATO_INVALIDO');
@@ -45,6 +50,7 @@ async function descargarTexto(ia, offset = 0) {
   return saltarParrafoInicial(texto);
 }
 
+// Descarga unos párrafos para mostrar una vista previa
 async function obtenerVistaPrevia(ia, offset = 0) {
   if (typeof ia !== 'string' || !/^[\w.-]{1,150}$/.test(ia)) {
     throw new AppError('El identificador del libro no es válido.', 400, 'DATO_INVALIDO');
@@ -108,6 +114,7 @@ async function obtenerVistaPrevia(ia, offset = 0) {
 
 // Une las lineas partidas por el OCR y agrupa los parrafos en fragmentos de tamaño parecido.
 // Devuelve un arreglo de fragmentos; cada fragmento es un arreglo de parrafos.
+// Limpia el texto y lo separa en fragmentos
 function aFragmentos(texto, tamano = config.fragmentoCaracteres) {
   const limpio = texto
     .replace(/\r/g, '')
@@ -131,6 +138,7 @@ function aFragmentos(texto, tamano = config.fragmentoCaracteres) {
   return fragmentos;
 }
 
+// Detecta texto que parece ruido del OCR
 function pareceRuido(texto) {
   const caracteres = [...texto].filter((c) => !/\s/u.test(c));
   const letras = texto.match(/\p{L}/gu) || [];
@@ -148,6 +156,7 @@ function pareceRuido(texto) {
   return false;
 }
 
+// Separa los párrafos y conserva sus posiciones en el texto
 function extraerParrafosConOffsets(buffer, offsetBase, descartarParcial) {
   const parrafos = [];
   let inicio = 0;
@@ -172,6 +181,7 @@ function extraerParrafosConOffsets(buffer, offsetBase, descartarParcial) {
   return filtrarRuidoInicial(parrafos, (parrafo) => parrafo.texto);
 }
 
+// Encuentra dónde termina un párrafo en el texto
 function encontrarSeparadorParrafo(buffer, desde) {
   for (let i = desde; i < buffer.length - 1; i++) {
     if (buffer[i] === 10 && buffer[i + 1] === 10) return { indice: i, largo: 2 };
@@ -183,12 +193,14 @@ function encontrarSeparadorParrafo(buffer, desde) {
   return null;
 }
 
+// Avanza más allá del separador entre párrafos
 function avanzarSeparador(buffer, separador) {
   let siguiente = separador.indice + separador.largo;
   while (buffer[siguiente] === 10 || buffer[siguiente] === 13) siguiente++;
   return siguiente;
 }
 
+// Limpia un párrafo reconocido por OCR
 function normalizarParrafo(texto) {
   return texto
     .replace(/\r/g, '')
@@ -198,6 +210,7 @@ function normalizarParrafo(texto) {
     .trim();
 }
 
+// Quita el ruido del inicio del texto
 function filtrarRuidoInicial(parrafos, obtenerTexto = (parrafo) => parrafo) {
   const resultado = [];
   let inicio = true;

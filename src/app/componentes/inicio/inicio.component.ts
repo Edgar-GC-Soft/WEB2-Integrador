@@ -24,6 +24,7 @@ export class InicioComponent implements OnInit {
   cargando = signal(true);
   error = signal('');
 
+  // Carga recomendaciones y, si corresponde, libros para continuar leyendo
   ngOnInit() {
     this.libros.recomendaciones().subscribe({
       next: (r) => { this.recomendaciones.set(r); this.cargando.set(false); },

@@ -4,6 +4,7 @@ import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../servicios/auth.service';
 import { AvisoService } from '../servicios/aviso.service';
 
+// Convierte respuestas HTTP fallidas en el manejo común de errores
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const avisos = inject(AvisoService);

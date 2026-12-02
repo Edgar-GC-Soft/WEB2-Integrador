@@ -4,6 +4,7 @@ import { map } from 'rxjs';
 import { AuthService } from '../servicios/auth.service';
 
 // Solo administradores
+// Comprueba el rol requerido antes de permitir el acceso
 export const roleGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);

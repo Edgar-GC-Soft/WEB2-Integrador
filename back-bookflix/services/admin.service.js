@@ -6,6 +6,7 @@ const { AppError } = require('../middleware/errores');
 const CODIGOS_IDIOMA = { es: 'spa', en: 'eng' };
 const SUBTEMAS_A_IGNORAR = /accessible|protected|daisy|in library|large type|lending|open library|overdrive|internet archive|fiction, general/i;
 
+// Elige las categorías útiles del libro
 function elegirCategorias(doc, categoriaForzada) {
   if (categoriaForzada) return [categoriaForzada];
   return (doc.subject || [])
@@ -14,16 +15,19 @@ function elegirCategorias(doc, categoriaForzada) {
     .map((s) => s.charAt(0).toUpperCase() + s.slice(1));
 }
 
+// Limpia la búsqueda y revisa que tenga texto suficiente
 function normalizarConsulta(consulta) {
   const texto = String(consulta || '').trim();
   if (texto.length < 2) throw new AppError('Escribe qué quieres buscar (título, autor o tema)', 400, 'DATO_INVALIDO');
   return texto;
 }
 
+// Convierte el idioma de la aplicación al código de Open Library
 function codigoIdioma(idioma) {
   return CODIGOS_IDIOMA[idioma] || '';
 }
 
+// Prepara los datos del libro para mostrar en los resultados
 function formatearCandidato(doc, iaId) {
   return {
     olKey: doc.key,
@@ -35,6 +39,7 @@ function formatearCandidato(doc, iaId) {
   };
 }
 
+// Busca libros que se puedan importar
 async function buscar({ consulta, idioma, limite }) {
   const texto = normalizarConsulta(consulta);
   const cantidad = Math.min(Math.max(parseInt(limite, 10) || 20, 1), 50);
@@ -53,6 +58,7 @@ async function buscar({ consulta, idioma, limite }) {
   return resultados;
 }
 
+// Comprueba que el libro elegido siga disponible
 async function obtenerDocCandidato({ consulta, idioma, olKey, iaId }) {
   const texto = normalizarConsulta(consulta);
   const key = String(olKey || '');
@@ -66,11 +72,13 @@ async function obtenerDocCandidato({ consulta, idioma, olKey, iaId }) {
   return doc;
 }
 
+// Carga un fragmento de texto para revisar antes de importar
 async function previsualizar({ iaId, offset }) {
   return internetArchive.obtenerVistaPrevia(String(iaId || ''), offset === undefined ? 0 : offset);
 }
 
 // Guarda el libro solo después de que el administrador haya revisado la vista previa.
+// Importa el libro y sus categorías
 async function importar({ consulta, idioma, olKey, iaId, inicioBytes = 0, categoria }) {
   if (!Number.isSafeInteger(inicioBytes) || inicioBytes < 0) {
     throw new AppError('El inicio seleccionado para el libro no es válido', 400, 'DATO_INVALIDO');

@@ -25,8 +25,10 @@ export class ColeccionesComponent implements OnInit {
   editandoId = signal<number | null>(null);
   nombreEditado = '';
 
+  // Carga las colecciones del usuario al abrir la página
   ngOnInit() { this.cargar(); }
 
+  // Actualiza la lista de colecciones desde el servidor
   cargar() {
     this.biblioteca.colecciones().subscribe({
       next: (c) => { this.colecciones.set(c); this.cargando.set(false); },
@@ -34,6 +36,7 @@ export class ColeccionesComponent implements OnInit {
     });
   }
 
+  // Crea una colección usando el nombre escrito
   crear() {
     if (!this.nuevoNombre.trim()) { this.avisos.info('Escribe un nombre para la colección.'); return; }
     this.biblioteca.crearColeccion(this.nuevoNombre.trim()).subscribe({
@@ -42,8 +45,10 @@ export class ColeccionesComponent implements OnInit {
     });
   }
 
+  // Copia el nombre actual para editar la colección
   empezarEdicion(c: Coleccion) { this.editandoId.set(c.id); this.nombreEditado = c.nombre; }
 
+  // Guarda el nuevo nombre de la colección
   guardarNombre(c: Coleccion) {
     if (!this.nombreEditado.trim()) return;
     this.biblioteca.renombrarColeccion(c.id, this.nombreEditado.trim()).subscribe({
@@ -52,6 +57,7 @@ export class ColeccionesComponent implements OnInit {
     });
   }
 
+  // Elimina la colección seleccionada después de confirmar
   eliminar(c: Coleccion) {
     if (!confirm(`¿Eliminar la colección "${c.nombre}"? Los libros no se borran del catálogo.`)) return;
     this.biblioteca.eliminarColeccion(c.id).subscribe({

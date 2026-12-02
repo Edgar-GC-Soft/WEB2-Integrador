@@ -27,6 +27,7 @@ export class RegistroComponent {
   cargando = signal(false);
   error = signal('');
 
+  // Valida los datos y crea la cuenta del usuario
   enviar() {
     this.error.set('');
     const problema = this.validar();
@@ -48,6 +49,7 @@ export class RegistroComponent {
     });
   }
 
+  // Comprueba los campos antes de permitir el envío
   private validar(): string {
     if (this.nombre.trim().length < 2) return 'Escribe tu nombre.';
     if (!esCorreoValido(this.correo)) return 'El correo no tiene un formato válido.';

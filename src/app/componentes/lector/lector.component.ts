@@ -39,6 +39,7 @@ export class LectorComponent implements OnInit {
     return f ? Math.round(((f.indice + 1) / f.total) * 100) : 0;
   });
 
+  // Registra la lectura y carga los ajustes o el punto guardado
   ngOnInit() {
     this.lector.preferencias().subscribe({ next: (p) => this.prefs.set(p), error: () => {} });
     this.lector.registrarLectura(this.id).subscribe({ error: () => {} }); // queda en el registro interno de lecturas
@@ -54,6 +55,7 @@ export class LectorComponent implements OnInit {
     }
   }
 
+  // Pide el fragmento indicado y guarda el progreso de lectura
   cargar(n: number) {
     this.cargando.set(true);
     this.error.set('');
@@ -69,11 +71,16 @@ export class LectorComponent implements OnInit {
     });
   }
 
+  // Vuelve a cargar el contenido después de un error
   reintentar() { this.cargar(this.indiceActual); }
+  // Avanza a la siguiente página o posición
   siguiente() { const f = this.fragmento(); if (f && f.indice < f.total - 1) this.cargar(f.indice + 1); }
+  // Retrocede a la página o posición anterior
   anterior() { const f = this.fragmento(); if (f && f.indice > 0) this.cargar(f.indice - 1); }
+  // Ubica al lector en la posición indicada
   irA(valor: string) { this.cargar(Number(valor)); }
 
+  // Convierte atajos de teclado en acciones de lectura
   @HostListener('window:keydown', ['$event'])
   teclas(e: KeyboardEvent) {
     const objetivo = e.target as HTMLElement;
@@ -83,6 +90,7 @@ export class LectorComponent implements OnInit {
   }
 
   // Personalizacion: solo suscriptores (el backend tambien lo verifica)
+  // Aplica un ajuste nuevo a la lectura
   cambiar(cambio: Partial<PreferenciasLector>) {
     const nuevas = { ...this.prefs(), ...cambio };
     this.prefs.set(nuevas);
@@ -90,7 +98,10 @@ export class LectorComponent implements OnInit {
       error: (e) => this.avisos.error(mensajeError(e))
     });
   }
+  // Cambia el tamaño del texto mostrado
   cambiarTamano(delta: number) { this.cambiar({ tamanoLetra: Math.min(32, Math.max(14, this.prefs().tamanoLetra + delta)) }); }
+  // Cambia la fuente usada por el lector
   cambiarTipografia(valor: string) { this.cambiar({ tipografia: valor }); }
+  // Ajusta la separación entre líneas
   cambiarInterlineado(valor: string) { this.cambiar({ interlineado: Number(valor) }); }
 }

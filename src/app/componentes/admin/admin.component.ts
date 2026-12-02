@@ -47,8 +47,10 @@ export class AdminComponent implements OnInit {
   cargando = signal(false);
   eliminando = signal<number | null>(null);
 
+  // Arranca el componente al entrar y prepara los datos iniciales
   ngOnInit() { this.cargar(1); }
 
+  // Busca libros en Internet Archive y guarda los resultados para revisarlos
   buscarLibros() {
     if (this.consulta.trim().length < 2) { this.avisos.info('Escribe qué quieres buscar (título, autor o tema).'); return; }
     this.consultaResultados = this.consulta.trim();
@@ -66,6 +68,7 @@ export class AdminComponent implements OnInit {
     });
   }
 
+  // Abre la vista previa del libro seleccionado
   abrirVistaPrevia(candidato: CandidatoImportacion) {
     if (this.cargandoVistaPrevia() || this.importando()) return;
     this.vistaPrevia.set(candidato);
@@ -78,6 +81,7 @@ export class AdminComponent implements OnInit {
     this.cargarVistaPrevia(candidato, 0, 1);
   }
 
+  // Retrocede a la página anterior de la vista previa
   anteriorVistaPrevia() {
     const candidato = this.vistaPrevia();
     const offset = this.historialOffsetsVistaPrevia[this.historialOffsetsVistaPrevia.length - 1];
@@ -85,6 +89,7 @@ export class AdminComponent implements OnInit {
     this.cargarVistaPrevia(candidato, offset, Math.max(this.numeroMuestraVistaPrevia() - 1, 1), 'anterior');
   }
 
+  // Avanza a la página siguiente de la vista previa
   siguienteVistaPrevia() {
     const candidato = this.vistaPrevia();
     const offset = this.siguienteOffsetVistaPrevia();
@@ -92,8 +97,10 @@ export class AdminComponent implements OnInit {
     this.cargarVistaPrevia(candidato, offset, this.numeroMuestraVistaPrevia() + 1, 'siguiente');
   }
 
+  // Indica si existe un elemento anterior para navegar
   hayAnteriorVistaPrevia() { return this.historialOffsetsVistaPrevia.length > 0; }
 
+  // Pide al servidor el texto de la página de vista previa
   private cargarVistaPrevia(candidato: CandidatoImportacion, offset: number, numero: number, direccion?: 'anterior' | 'siguiente') {
     this.parrafosVistaPrevia.set([]);
     this.errorVistaPrevia.set('');
@@ -118,14 +125,17 @@ export class AdminComponent implements OnInit {
     });
   }
 
+  // Cierra el panel de vista previa
   cerrarVistaPrevia() { this.vistaPrevia.set(null); }
 
+  // Guarda el párrafo desde donde empezará el libro importado
   establecerInicio(offset: number) {
     if (this.cargandoVistaPrevia() || !this.parrafosVistaPrevia().length) return;
     this.inicioLibroBytes.set(offset);
     this.inicioManual.set(true);
   }
 
+  // Importa el candidato elegido desde el panel administrativo
   importarCandidato(candidato: CandidatoImportacion) {
     if (this.cargandoVistaPrevia() || this.errorVistaPrevia() || !this.parrafosVistaPrevia().length) return;
     this.importando.set(true);
@@ -148,6 +158,7 @@ export class AdminComponent implements OnInit {
     });
   }
 
+  // Carga la página indicada de libros administrados
   cargar(pagina: number) {
     this.cargando.set(true);
     this.admin.listar(pagina, this.buscar.trim()).subscribe({
@@ -162,6 +173,7 @@ export class AdminComponent implements OnInit {
     });
   }
 
+  // Activa o desactiva el libro elegido
   cambiarEstado(libro: Libro) {
     const activo = !libro.activo;
     this.admin.cambiarEstado(libro.id, activo).subscribe({
@@ -170,6 +182,7 @@ export class AdminComponent implements OnInit {
     });
   }
 
+  // Borra el libro elegido y sus datos relacionados
   eliminar(libro: Libro) {
     if (!confirm(`¿Eliminar "${libro.titulo}"? También se quitará de favoritos, colecciones e historial. Esta acción no se puede deshacer.`)) return;
     this.eliminando.set(libro.id);
